@@ -34,7 +34,6 @@ webapp:
     ephemeralStorageLimit: 5Gi
     responseTimeout: 180
     maxUploadSize: 30m  # nginx proxy-body-size
-    maxUploadBytes: 31457280  # 30m in bytes for Traefik buffering middleware
     # nginx-external only (ignored for traefik). Treated as one global bucket, so limits are much higher than the per-IP Traefik ones below
     nginx:
       load_balance: ewma  # weighted load balancing to avoid traffic concentrating on a subset of pods
