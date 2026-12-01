@@ -18,7 +18,7 @@ name: Publish TDM Docker Image and Update Helm Chart
 
 on:
   workflow_dispatch:  # allow manual triggering from GitHub UI
-  workflow_run:       # auto-trigger after Auto PR and Merge Data TDS workflow completes
+  workflow_run:       # auto-trigger after Auto PR and Merge Data TDS workflow completes, or TDS Health Check fails
     workflows: ["Auto PR and Merge Data TDS"]
     types:
       - completed
@@ -33,7 +33,7 @@ on:
 jobs:
   push_to_registry:
     name: Push Docker image to Docker Hub
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name != 'workflow_run' }}
+    if: ${{ (github.event.workflow_run.name == 'Auto PR and Merge Data TDS' && github.event.workflow_run.conclusion == 'success') || github.event_name != 'workflow_run' }}
     runs-on: ubuntu-latest
     env:
       TZ: America/Denver  # Mountain Time (MDT/MST)
@@ -56,14 +56,33 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
+      - name: Extract TDM version from Dockerfile
+        id: tdm_version
+        run: |
+          version=$(grep '^FROM' rda-tds/Dockerfile-tdm | sed 's/.*://')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Mirror upstream base image
+        # Unidata prunes old tdm-docker tags from Docker Hub (5.6 is already gone),
+        # so we keep our own permanent copy of whatever version we currently build from.
+        continue-on-error: true
+        run: |
+          version="${{ steps.tdm_version.outputs.version }}"
+          if curl -sf "https://hub.docker.com/v2/repositories/potatofever/tdm-docker-mirror/tags/${version}/" > /dev/null; then
+            echo "potatofever/tdm-docker-mirror:${version} already exists, skipping"
+          else
+            docker pull "unidata/tdm-docker:${version}"
+            docker tag "unidata/tdm-docker:${version}" "potatofever/tdm-docker-mirror:${version}"
+            docker push "potatofever/tdm-docker-mirror:${version}"
+          fi
+
       - name: Extract metadata (tags, labels) for Docker
         id: meta
         uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
         with:
           images: potatofever/gdex-tdm
           tags: |
-            type=schedule,pattern={{date 'YYYYMMDD-HHmm'}}
-            type=sha
+            type=raw,value=v${{ steps.tdm_version.outputs.version }}-sha-{{sha}}
 
       - name: Build and push TDM Docker image
         id: push

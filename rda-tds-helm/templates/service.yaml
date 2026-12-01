@@ -5,8 +5,12 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     group: {{ .Values.webapp.group }}
+  {{- if hasPrefix "traefik" .Values.webapp.ingress.controller }}
+  annotations:
+    traefik.ingress.kubernetes.io/service.serverstransport: "{{ .Release.Namespace }}-{{ .Values.webapp.name }}-transport@kubernetescrd"
+  {{- end }}
 spec:
   ports:
-  - port: {{ .Values.webapp.container.port }}
+  - port: {{ .Values.webapp.tds.port }}
   selector:
     app: {{ .Values.webapp.name }}

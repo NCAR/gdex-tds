@@ -1,0 +1,16 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.fileServerPaths.enabled }}
+# Per-client-IP concurrency cap for fileServer downloads (see ingress-fileserver.yaml). Stacks on top of the general inflightreq.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.webapp.name }}-fileserver-inflight-ip
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  inFlightReq:
+    amount: {{ .Values.webapp.tds.fileServerPaths.limitPerIp }}
+    sourceCriterion:
+      ipStrategy:
+        depth: 0
+{{- end }}

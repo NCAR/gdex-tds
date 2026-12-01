@@ -1,6 +1,14 @@
 replicaCount: 3
 revisionHistoryCount: 9
+restartedAt: "2026-11-23T07:24:02Z"
 
+backup:
+  enabled: true
+  prefix: tds-data
+  logs:
+    enabled: true
+    prefix: tds-tomcat-logs
+  
 webapp:
   name: rda-tds
   group: rda-tds
@@ -13,22 +21,47 @@ webapp:
     fqdn3: thredds.rda.ucar.edu
     # Kubernetes Secret that contains the TLS certificate
     secretName: incommon-cert-tds
-  ingressClassName: nginx-external
-  container: 
-    load_balance: ewma  # Enable weighted load balancing to avoid traffic concentrate on a subset of pods 
-    image: docker.io/potatofever/rda-tds:sha-739e830
+  ingress:
+    # Which controller implements rate limiting etc.: any value starting with "traefik" (Middleware CRDs, e.g. traefik-external) or "nginx" (nginx.ingress annotations, e.g. nginx-external)
+    controller: traefik-external
+    # Ingress class to use (e.g., nginx-external, traefik-external); keep consistent with controller
+    className: traefik-external
+  tds:
+    image: docker.io/potatofever/rda-tds:v5.7-sha-db8eea9
     port: 8080
-    memory: 40G
-    cpu: 5
+    memory: 96G
+    cpu: 8
     ephemeralStorageLimit: 5Gi
     responseTimeout: 180
-    maxUploadSize: 30m
-    limit_connections: 50  # Increased for concurrent requests
-    limit_rps: 10          # Increased for page load bursts
- 
+    maxUploadSize: 30m  # nginx proxy-body-size
+    # nginx-external only (ignored for traefik). Treated as one global bucket, so limits are much higher than the per-IP Traefik ones below
+    nginx:
+      load_balance: ewma  # weighted load balancing to avoid traffic concentrating on a subset of pods
+      limit_connections: 15  # nginx limit-connections
+      limit_rps: 30          # nginx limit-rps
+      limit_burst_multiplier: 5  # nginx limit-burst-multiplier (nginx default)
+    limit_connections: 15   # Traefik inFlightReq: max concurrent requests per client IP (assumes keying is truly per IP)
+    limit_rps: 30          # Traefik rateLimit: average requests/second per client IP
+    limit_rps_burst: 60    # Traefik rateLimit burst per client IP (2x limit_rps)
+    # Traefik only: extra concurrency caps on CPU-heavy paths, on top of limit_connections (separate router, see ingress-heavy.yaml)
+    heavyPaths:
+      enabled: true
+      paths:
+        - /thredds/ncss
+        - /thredds/dodsC
+      limitPerIp: 2       # max concurrent heavy requests per client IP
+      limitGlobal: 20     # max concurrent heavy requests per hostname per Traefik instance (~3 pods x 8 CPU)
+    # Traefik only: concurrency caps on long file downloads (separate router, see ingress-fileserver.yaml). Downloads use little
+    # CPU/heap but hold a Tomcat thread (64 per pod) until the client has the whole file, so this protects the thread pool.
+    fileServerPaths:
+      enabled: true
+      paths:
+        - /thredds/fileServer
+      limitPerIp: 2      # max concurrent downloads per client IP
+      limitGlobal: 20     # max concurrent downloads per hostname per Traefik instance (~3 instances x 25 of 192 Tomcat threads)
     env:
-      THREDDS_XMX_SIZE: 32G
-      THREDDS_XMS_SIZE: 10G
+      THREDDS_XMX_SIZE: 64G
+      THREDDS_XMS_SIZE: 64G  # Same as Xmx to avoid heap-resize GC pauses
   logs: 
     name: rda-logs
     image: docker.io/potatofever/rda-logs:sha-3f40dca
@@ -38,7 +71,7 @@ webapp:
     ephemeralStorageLimit: 1Gi
   tdm:
     name: gdex-tdm
-    image: docker.io/potatofever/gdex-tdm:sha-4f85cd4
+    image: docker.io/potatofever/gdex-tdm:v5.7-sha-6ff3b1a
     port: 8080
     memory: 6G
     cpu: 2
@@ -46,19 +79,24 @@ webapp:
     env:
       TDM_XMX_SIZE: "5G"
       TDM_XMS_SIZE: "2G"
-  volume1:
+      TDS_HOST: "http://localhost:8080/" # TDS container in the same pod
+      TDS_CONTENT_ROOT_PATH: "/usr/local/tomcat/content/tdm" # TDM catalogs live in <this>/thredds (see Dockerfile-tdm)
+  campaignMount:
     name: campaign
     server: gladedm1.ucar.edu
     path: /glade/campaign/collections/gdex/
     readOnly: true
-  volume:
+  blockDataset:
+    enabled: false
+    dsid: d313006
+  tdsPersist:
     fs:
       name: tds-persist
-      size: 1Ti
+      size: 1.5Ti
       mountPath: /data/TDSIndexFiles/data/rda/data # /tmp2/TDSIndexFiles # /data/TDSIndexFiles
-  volume2:
+  logPersist:
     fs:
       name: logs-persist
-      size: 50Gi
+      size: 200Gi
       mountPath: /usr/local/tomcat/logs
 
