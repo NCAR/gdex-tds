@@ -61,7 +61,7 @@ webapp:
       limitGlobal: 20     # max concurrent downloads per hostname per Traefik instance (~3 instances x 25 of 192 Tomcat threads)
     env:
       THREDDS_XMX_SIZE: 64G
-      THREDDS_XMS_SIZE: 64G  # Same as Xmx to avoid heap-resize GC pauses
+      THREDDS_XMS_SIZE: 16G
   logs: 
     name: rda-logs
     image: docker.io/potatofever/rda-logs:sha-3f40dca
