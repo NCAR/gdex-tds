@@ -49,8 +49,8 @@ webapp:
       paths:
         - /thredds/ncss
         - /thredds/dodsC
-      limitPerIp: 4       # max concurrent heavy requests per client IP
-      limitGlobal: 24     # max concurrent heavy requests per hostname per Traefik instance (~3 pods x 8 CPU)
+      limitPerIp: 2       # max concurrent heavy requests per client IP
+      limitGlobal: 20     # max concurrent heavy requests per hostname per Traefik instance (~3 pods x 8 CPU)
     env:
       THREDDS_XMX_SIZE: 64G
       THREDDS_XMS_SIZE: 64G  # Same as Xmx to avoid heap-resize GC pauses
