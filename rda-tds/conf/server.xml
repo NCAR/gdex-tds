@@ -218,6 +218,12 @@
                prefix="${env.K8S_POD_NAME}_localhost_access_log" suffix=".txt"
                pattern="%h %l %u %t &quot;%r&quot; %s %b" /> -->
 
+        <!-- Logging only: warns (with the thread's stack trace) when a request has been running longer than
+             `threshold` seconds. Output goes to stdout: kubectl logs <pod> -c rda-tds | grep StuckThread.
+             interruptThreadThreshold is deliberately not set so no request is ever interrupted. -->
+        <Valve className="org.apache.catalina.valves.StuckThreadDetectionValve"
+               threshold="60" />
+
         <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
                prefix="localhost_access_log" suffix=".txt"
                requestAttributesEnabled="true"
