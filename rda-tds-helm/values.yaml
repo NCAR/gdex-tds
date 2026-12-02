@@ -27,7 +27,7 @@ webapp:
     # Ingress class to use (e.g., nginx-external, traefik-external); keep consistent with controller
     className: traefik-external
   tds:
-    image: docker.io/potatofever/rda-tds:v5.7-sha-4664daf
+    image: docker.io/potatofever/rda-tds:v5.7-sha-e1abe9a
     port: 8080
     memory: 96G
     cpu: 8
