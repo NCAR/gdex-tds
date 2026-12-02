@@ -22,9 +22,9 @@ webapp:
     cpu: 5
     ephemeralStorageLimit: 5Gi
     responseTimeout: 180
-    limit_connections: 1
-    limit_rps: 5
-    limit_rps_burst: 10
+    limit_connections: 15
+    limit_rps: 30
+    limit_rps_burst: 60
  
     env:
       THREDDS_XMX_SIZE: 20G
