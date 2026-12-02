@@ -1,7 +1,7 @@
 # running under user Ubuntu not root!!! 
 # Make sure the mount path is also owned by the same user
-# FROM unidata/tdm-docker:5.7
-FROM potatofever/tdm-docker-mirror:5.7
+# FROM unidata/tdm-docker:5.11
+FROM potatofever/tdm-docker-mirror:5.11
 COPY ./content/ /usr/local/tomcat/content/tdm/thredds/
 
 # TDM writes its localapi key to <tds.content.root.path>/tdm/localapi.key

@@ -19,7 +19,7 @@
      define subcomponents such as "Valves" at this level.
      Documentation at /docs/config/server.html
  -->
-<Server port="8005" shutdown="SHUTDOWN">
+<Server port="-1" shutdown="SHUTDOWN">
   <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
   <!-- Security listener. Documentation at /docs/config/listeners.html
   <Listener className="org.apache.catalina.security.SecurityListener" />
@@ -68,8 +68,12 @@
          APR (HTTP/AJP) Connector: /docs/apr.html
          Define a non-SSL/TLS HTTP/1.1 Connector on port 8080
     -->
-    <Connector port="8080"
+    <Connector server="Apache"
+               port="8080"
                protocol="HTTP/1.1" 
+               relaxedPathChars='[]|'
+               relaxedQueryChars='[]:|{}^&#x5c;&#x60;&quot;&lt;&gt;'
+               maxParameterCount="1000"
                scheme="https"
                secure="true"
                connectionTimeout="20000"
@@ -187,7 +191,11 @@
              that are performed against this UserDatabase are immediately
              available for use by the Realm.  -->
         <Realm className="org.apache.catalina.realm.UserDatabaseRealm"
-               resourceName="UserDatabase"/>
+               resourceName="UserDatabase">
+          <!-- Unidata 5.11 default: passwords in tomcat-users.xml must be SHA-512 digests
+               (generate with: $CATALINA_HOME/bin/digest.sh -a sha-512 <password>) -->
+          <CredentialHandler className="org.apache.catalina.realm.MessageDigestCredentialHandler" algorithm="sha-512" />
+        </Realm>
       </Realm>
 
       <Host name="localhost"  appBase="webapps"
@@ -198,6 +206,10 @@
         <!--
         <Valve className="org.apache.catalina.authenticator.SingleSignOn" />
         -->
+
+        <!-- Hide Tomcat version and stack traces on error pages (Unidata 5.11 default) -->
+        <Valve className="org.apache.catalina.valves.ErrorReportValve"
+               showReport="false" showServerInfo="false" />
 
         <!-- Legacy /g/ query rewrite rules: conf/Catalina/localhost/rewrite.config -->
         <Valve className="org.apache.catalina.valves.rewrite.RewriteValve" />
