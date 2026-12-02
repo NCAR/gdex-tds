@@ -1,23 +1,23 @@
-# Build the TDS (and TDM) image for the DEV site and record the new tags in the branch.
+# Build the TDS (and TDM) image for the DEV site from `develop` and record the new tags there.
 #
-# Trigger: push to a branch named bump-tds-* or dev-build/** (every push rebuilds), e.g.
-#     git push origin bump-tds-5.11
-# or run it manually from the Actions tab (only once this file is on the default branch).
+# Flow: work on a feature branch -> merge it into develop -> this workflow runs on the merge,
+# builds from develop, pushes the images to Docker Hub and commits the new image tags to
+# rda-tds-dev-helm/values.yaml ON develop -> Argo CD picks that up.
+# Feature branches never touch the image tag lines, so they never conflict on them.
 #
-# It builds from the pushed commit, pushes the images to Docker Hub, then commits the new
-# image tags to rda-tds-dev-helm/values.yaml ON THE SAME BRANCH. You then merge that one
-# branch into the branch Argo CD tracks for dev, so code and tags always arrive together.
-# It never touches rda-tds-helm/ (production) and never opens or merges a PR.
-# The bot's commit is pushed with GITHUB_TOKEN, which GitHub does not use to trigger
-# workflows, so it cannot re-trigger this build.
+# Triggers: a push to develop that changes anything under rda-tds/ , or manual run from the
+# Actions tab. The bot's tag commit only changes rda-tds-dev-helm/ and is pushed with
+# GITHUB_TOKEN (which does not trigger workflows), so it cannot re-trigger this build.
+# It never touches rda-tds-helm/ (production).
 
 name: Build Dev Image and Update Dev Helm Chart
 
 on:
   push:
     branches:
-      - 'dev-build/**'
-      - 'bump-tds-*'
+      - develop
+    paths:
+      - 'rda-tds/**'
   workflow_dispatch:
     inputs:
       build_tdm:
@@ -27,14 +27,14 @@ on:
 
 jobs:
   build_dev:
-    name: Build dev images and commit tags to the branch
+    name: Build dev images and commit tags to develop
     runs-on: ubuntu-latest
     env:
       TZ: America/Denver
     permissions:
       contents: write
     steps:
-      - name: Check out the selected branch
+      - name: Check out the branch
         uses: actions/checkout@v4
 
       - name: Log in to Docker Hub
