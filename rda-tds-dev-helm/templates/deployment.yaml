@@ -132,6 +132,15 @@ spec:
             value: {{ .Values.webapp.tdm.env.TDM_XMX_SIZE }}
           - name: TDM_XMS_SIZE
             value: {{ .Values.webapp.tdm.env.TDM_XMS_SIZE }}
+          - name: TDS_HOST
+            value: {{ .Values.webapp.tdm.env.TDS_HOST | quote }}
+          - name: TDS_CONTENT_ROOT_PATH
+            value: {{ .Values.webapp.tdm.env.TDS_CONTENT_ROOT_PATH | quote }}
+          - name: TDM_PW
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.webapp.tdm.credentialsSecret }}
+                key: TDM_PW
         volumeMounts:
         - mountPath: {{ .Values.webapp.volume.fs.mountPath }} #/data/TDSIndexFiles/data/rda/data
           name: {{ .Values.webapp.volume.fs.name }}
