@@ -121,6 +121,8 @@ webapp:
       TDM_XMS_SIZE: "2G"
       TDS_HOST: "http://localhost:8080/" # TDS container in the same pod
       TDS_CONTENT_ROOT_PATH: "/usr/local/tomcat/content/tdm" # TDM catalogs live in <this>/thredds (see Dockerfile-tdm)
+    # existing k8s Secret holding the TDM->TDS trigger password (key TDM_PW); must match the digest in conf/tomcat-users.xml
+    credentialsSecret: tdm-credentials
   campaignMount:
     name: campaign
     server: gladedm1.ucar.edu

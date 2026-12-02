@@ -78,9 +78,9 @@
                secure="true"
                connectionTimeout="20000"
                redirectPort="8443"
-               maxThreads="64"
+               maxThreads="150"
                acceptCount="50"
-               maxConnections="200" >
+               maxConnections="300" >
     <!-- Riley -->
     <!--<Connector port="8443"
            maxThreads="150"
