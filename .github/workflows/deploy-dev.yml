@@ -1,7 +1,11 @@
 # Manual build of the TDS (and optionally TDM) image for the DEV site.
 #
-# Run it from the Actions tab (or `gh workflow run deploy-dev.yml --ref <branch>`).
-# It builds from the branch you pick, pushes the images to Docker Hub, then opens a PR
+# Two ways to run it, neither needs this file on the default branch:
+#   1. Push to a branch named bump-tds-* or dev-build/** (every push rebuilds), e.g.
+#        git push origin bump-tds-5.11
+#      (defaults: build TDM too, PR into develop)
+#   2. Actions tab / `gh workflow run` (only once this file is on the default branch).
+# It builds from the branch that was pushed/selected, pushes the images to Docker Hub, then opens a PR
 # that updates the image tags in rda-tds-dev-helm/values.yaml. It never touches
 # rda-tds-helm/ (production) and never auto-merges: you merge the PR into the branch
 # Argo CD tracks for dev.
@@ -9,6 +13,10 @@
 name: Build Dev Image and Update Dev Helm Chart
 
 on:
+  push:
+    branches:
+      - 'dev-build/**'
+      - 'bump-tds-*'
   workflow_dispatch:
     inputs:
       build_tdm:
@@ -59,7 +67,7 @@ jobs:
             fi
           }
           mirror rda-tds/Dockerfile-tds unidata/thredds-docker potatofever/thredds-docker-mirror
-          if [ "${{ inputs.build_tdm }}" = "true" ]; then
+          if [ "${{ github.event_name == 'push' || inputs.build_tdm }}" = "true" ]; then
             mirror rda-tds/Dockerfile-tdm unidata/tdm-docker potatofever/tdm-docker-mirror
           fi
 
@@ -72,7 +80,7 @@ jobs:
           tags: potatofever/rda-tds:${{ steps.tags.outputs.tag }}
 
       - name: Build and push TDM image
-        if: ${{ inputs.build_tdm }}
+        if: ${{ github.event_name == 'push' || inputs.build_tdm }}
         uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671
         with:
           context: rda-tds
@@ -85,7 +93,7 @@ jobs:
         run: |
           f=rda-tds-dev-helm/values.yaml
           sed -i -E "s#(potatofever/rda-tds):.*#\1:${{ steps.tags.outputs.tag }}#" "$f"
-          if [ "${{ inputs.build_tdm }}" = "true" ]; then
+          if [ "${{ github.event_name == 'push' || inputs.build_tdm }}" = "true" ]; then
             sed -i -E "s#(potatofever/gdex-tdm):.*#\1:${{ steps.tags.outputs.tag }}#" "$f"
           fi
           git diff -- "$f"
@@ -101,12 +109,12 @@ jobs:
           branch: "dev-image-update"
           branch-suffix: timestamp
           delete-branch: true
-          base: ${{ inputs.pr_base }}
+          base: ${{ inputs.pr_base || 'develop' }}
           title: "Dev: update image tags to ${{ steps.tags.outputs.tag }}"
           body: |
             Manual dev build from `${{ github.ref_name }}` (${{ github.sha }}).
 
             - TDS: `potatofever/rda-tds:${{ steps.tags.outputs.tag }}`
-            - TDM: ${{ inputs.build_tdm && format('`potatofever/gdex-tdm:{0}`', steps.tags.outputs.tag) || 'unchanged' }}
+            - TDM: ${{ (github.event_name == 'push' || inputs.build_tdm) && format('`potatofever/gdex-tdm:{0}`', steps.tags.outputs.tag) || 'unchanged' }}
 
             Only `rda-tds-dev-helm/values.yaml` is changed. Merge to deploy to dev.
