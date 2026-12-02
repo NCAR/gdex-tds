@@ -1,44 +1,40 @@
-# Manual build of the TDS (and optionally TDM) image for the DEV site.
+# Build the TDS (and TDM) image for the DEV site from `develop` and record the new tags there.
 #
-# Two ways to run it, neither needs this file on the default branch:
-#   1. Push to a branch named bump-tds-* or dev-build/** (every push rebuilds), e.g.
-#        git push origin bump-tds-5.11
-#      (defaults: build TDM too, PR into develop)
-#   2. Actions tab / `gh workflow run` (only once this file is on the default branch).
-# It builds from the branch that was pushed/selected, pushes the images to Docker Hub, then opens a PR
-# that updates the image tags in rda-tds-dev-helm/values.yaml. It never touches
-# rda-tds-helm/ (production) and never auto-merges: you merge the PR into the branch
-# Argo CD tracks for dev.
+# Flow: work on a feature branch -> merge it into develop -> this workflow runs on the merge,
+# builds from develop, pushes the images to Docker Hub and commits the new image tags to
+# rda-tds-dev-helm/values.yaml ON develop -> Argo CD picks that up.
+# Feature branches never touch the image tag lines, so they never conflict on them.
+#
+# Triggers: a push to develop that changes anything under rda-tds/ , or manual run from the
+# Actions tab. The bot's tag commit only changes rda-tds-dev-helm/ and is pushed with
+# GITHUB_TOKEN (which does not trigger workflows), so it cannot re-trigger this build.
+# It never touches rda-tds-helm/ (production).
 
 name: Build Dev Image and Update Dev Helm Chart
 
 on:
   push:
     branches:
-      - 'dev-build/**'
-      - 'bump-tds-*'
+      - develop
+    paths:
+      - 'rda-tds/**'
   workflow_dispatch:
     inputs:
       build_tdm:
         description: "Also build and update the TDM image"
         type: boolean
         default: true
-      pr_base:
-        description: "Branch the dev helm update PR targets"
-        type: string
-        default: develop
 
 jobs:
   build_dev:
-    name: Build dev images and open helm PR
+    name: Build dev images and commit tags to develop
     runs-on: ubuntu-latest
     env:
       TZ: America/Denver
     permissions:
       contents: write
-      pull-requests: write
     steps:
-      - name: Check out the selected branch
+      - name: Check out the branch
         uses: actions/checkout@v4
 
       - name: Log in to Docker Hub
@@ -88,7 +84,6 @@ jobs:
           push: true
           tags: potatofever/gdex-tdm:${{ steps.tags.outputs.tag }}
 
-      # The dev values file lives on the branch you ran from; the PR carries it into pr_base.
       - name: Update dev helm values
         run: |
           f=rda-tds-dev-helm/values.yaml
@@ -98,23 +93,18 @@ jobs:
           fi
           git diff -- "$f"
 
-      - name: Create Pull Request (no auto-merge)
-        uses: peter-evans/create-pull-request@v5
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          add-paths: rda-tds-dev-helm/values.yaml
-          commit-message: "Update dev image tags to ${{ steps.tags.outputs.tag }}"
-          committer: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
-          author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
-          branch: "dev-image-update"
-          branch-suffix: timestamp
-          delete-branch: true
-          base: ${{ inputs.pr_base || 'develop' }}
-          title: "Dev: update image tags to ${{ steps.tags.outputs.tag }}"
-          body: |
-            Manual dev build from `${{ github.ref_name }}` (${{ github.sha }}).
-
-            - TDS: `potatofever/rda-tds:${{ steps.tags.outputs.tag }}`
-            - TDM: ${{ (github.event_name == 'push' || inputs.build_tdm) && format('`potatofever/gdex-tdm:{0}`', steps.tags.outputs.tag) || 'unchanged' }}
-
-            Only `rda-tds-dev-helm/values.yaml` is changed. Merge to deploy to dev.
+      - name: Commit tags to the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- rda-tds-dev-helm/values.yaml; then
+            echo "tags already up to date, nothing to commit"
+            exit 0
+          fi
+          git add rda-tds-dev-helm/values.yaml
+          git commit -m "Update dev image tags to ${{ steps.tags.outputs.tag }}"
+          # if you pushed again while this ran, rebase our one commit on top
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:${BRANCH}"
