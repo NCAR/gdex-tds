@@ -61,6 +61,14 @@ webapp:
       limitPerIp: 2      # max concurrent downloads per client IP
       limitGlobal: 20     # max concurrent downloads per hostname per Traefik instance (~3 instances x 25 of 192 Tomcat threads)
       priority: 65        # Traefik router priority (see ingressroute-fileserver.yaml): above the main ingress (rule length 50-54), below the per-dataset block routers (75+)
+    # Traefik only: shared concurrency cap on WMS (separate router, see ingressroute-wms.yaml). WMS on curvilinear datasets builds
+    # ~0.5 GB lookup tables (EDAL LookUpTableGrid) per request; the cap bounds how many run at once. One counter shared by all hostnames/IPs.
+    wmsPaths:
+      enabled: true
+      paths:
+        - /thredds/wms
+      limitGlobal: 4      # max concurrent WMS requests per Traefik instance (x number of instances in total; ~0.5 GB each while running)
+      priority: 60        # Traefik router priority: above the main ingress (rule length 50-54), below the WMS block routers (65+)
     # Served at /robots.txt on every hostname (see templates/robots.yaml). Compliant crawlers stop hitting the expensive
     # endpoints; abusive ones ignore it, so the Traefik limits above stay in place. Wildcards (*) are honored by Google/Bing.
     # Crawl-delay is honored by Bing/Yandex (Google ignores it).
