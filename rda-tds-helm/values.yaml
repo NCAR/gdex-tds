@@ -60,6 +60,7 @@ webapp:
         - /thredds/fileServer
       limitPerIp: 2      # max concurrent downloads per client IP
       limitGlobal: 20     # max concurrent downloads per hostname per Traefik instance (~3 instances x 25 of 192 Tomcat threads)
+      priority: 65        # Traefik router priority (see ingressroute-fileserver.yaml): above the main ingress (rule length 50-54), below the per-dataset block routers (75+)
     env:
       THREDDS_XMX_SIZE: 64G
       THREDDS_XMS_SIZE: 64G  # Same as Xmx to avoid heap-resize GC pauses
