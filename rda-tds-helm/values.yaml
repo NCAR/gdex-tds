@@ -51,6 +51,7 @@ webapp:
         - /thredds/dodsC
       limitPerIp: 2       # max concurrent heavy requests per client IP
       limitGlobal: 20     # max concurrent heavy requests per hostname per Traefik instance (~3 pods x 8 CPU)
+      priority: 65        # Traefik router priority (see ingressroute-heavy.yaml): must be above the main ingress (rule length 50-54) and below the per-dataset block routers (69+)
     # Traefik only: concurrency caps on long file downloads (separate router, see ingress-fileserver.yaml). Downloads use little
     # CPU/heap but hold a Tomcat thread (64 per pod) until the client has the whole file, so this protects the thread pool.
     fileServerPaths:
