@@ -16,7 +16,7 @@ webapp:
     className: traefik-external
   container: 
     # load_balance: ewma  # Enable weighted load balancing to avoid traffic concentrate on a subset of pods 
-    image: docker.io/potatofever/rda-tds:sha-bf6b63e
+    image: docker.io/potatofever/rda-tds:sha-fc785fc
     port: 8080
     memory: 32G
     cpu: 5
@@ -38,7 +38,7 @@ webapp:
     ephemeralStorageLimit: 1Gi
   tdm:
     name: gdex-dev-tdm
-    image: docker.io/potatofever/gdex-tdm:sha-bf6b63e
+    image: docker.io/potatofever/gdex-tdm:sha-fc785fc
     port: 8080
     memory: 6G
     cpu: 2
