@@ -35,7 +35,6 @@ The ICOADS fluxes are provided in netCDF files that use COARDS, CF-1.11, ACDD-1.
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

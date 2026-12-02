@@ -67,7 +67,6 @@ These runs were done on the Derecho supercomputer (instead of Cheyenne, which wa
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

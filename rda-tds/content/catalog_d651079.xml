@@ -31,7 +31,6 @@ The CESM2 MDM is implemented using the CESM2 B1850 configuration (i.e., pre-indu
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

@@ -31,7 +31,6 @@ The National Center for Atmospheric Research (NCAR) and Montana State University
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

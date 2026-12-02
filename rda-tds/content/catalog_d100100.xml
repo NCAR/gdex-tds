@@ -36,7 +36,6 @@ These simulations were developed to enable research as part of the NSF NCAR Meso
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

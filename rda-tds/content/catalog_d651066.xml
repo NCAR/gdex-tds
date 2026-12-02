@@ -32,7 +32,6 @@ The TransientLIG and NoBiome simulations are initialized from the CMIP6-PMIP4 li
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

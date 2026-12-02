@@ -46,7 +46,6 @@ New global sub-daily meteorological forcing data are provided for use with land 
              <exclude wildcard="Readme.*"/>
              <exclude wildcard="Readme_*"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

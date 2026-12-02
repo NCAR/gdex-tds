@@ -52,7 +52,6 @@ CMORPH Version 0.x data may be accessed from RDA datasets d502000 (data prior to
              <exclude wildcard="*.html"/>
              <exclude wildcard="big_endian" atomic="false" collection="true"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

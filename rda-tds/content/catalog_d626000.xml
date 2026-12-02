@@ -60,7 +60,6 @@ The temporal resolution of the daily products is usually 3-hourly. Exceptions ar
             <exclude wildcard="*.htaccess"/>
             <exclude wildcard="grib2" atomic="false" collection="true"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
      <!--  Aggregations  -->

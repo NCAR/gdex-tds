@@ -37,7 +37,6 @@ The PERSIANN Cloud Classification System (PERSIANN-CCS) is a real-time global hi
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

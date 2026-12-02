@@ -38,7 +38,6 @@
         <exclude wildcard="*.html" />
         <exclude wildcard=".htaccess" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

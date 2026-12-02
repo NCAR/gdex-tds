@@ -37,7 +37,6 @@ The dataset includes output on the native MPAS grid, for flexibility in plotting
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

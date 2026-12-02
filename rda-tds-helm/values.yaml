@@ -60,6 +60,37 @@ webapp:
         - /thredds/fileServer
       limitPerIp: 2      # max concurrent downloads per client IP
       limitGlobal: 20     # max concurrent downloads per hostname per Traefik instance (~3 instances x 25 of 192 Tomcat threads)
+      priority: 65        # Traefik router priority (see ingressroute-fileserver.yaml): above the main ingress (rule length 50-54), below the per-dataset block routers (75+)
+    # Served at /robots.txt on every hostname (see templates/robots.yaml). Compliant crawlers stop hitting the expensive
+    # endpoints; abusive ones ignore it, so the Traefik limits above stay in place. Wildcards (*) are honored by Google/Bing.
+    # Crawl-delay is honored by Bing/Yandex (Google ignores it).
+    robots:
+      enabled: true
+      content: |
+        User-agent: *
+        # Data-access services: heavy CPU/heap/threads, nothing useful to index
+        Disallow: /thredds/dodsC/
+        Disallow: /thredds/dap4/
+        Disallow: /thredds/ncss/
+        Disallow: /thredds/fileServer/
+        Disallow: /thredds/wms/
+        Disallow: /thredds/wcs/
+        Disallow: /thredds/cdmremote/
+        Disallow: /thredds/cdmrFeature/
+        Disallow: /thredds/iso/
+        Disallow: /thredds/ncml/
+        Disallow: /thredds/uddc/
+        Disallow: /thredds/admin/
+        # Catalog views: every ?dataset=... page is a separate generated page; XML catalogs are for machines
+        Disallow: /thredds/catalog/*dataset=
+        Disallow: /thredds/catalog/*.xml
+        Crawl-delay: 10
+    # Traefik only: nginx read-through cache for generated catalog pages (see templates/catalog-cache.yaml)
+    catalogCache:
+      enabled: true
+      replicas: 2
+      ttl: 10m          # how long a catalog page is served without asking TDS again (new data appears after at most this)
+      maxSizeMi: 1024   # disk cache per replica (emptyDir), in MiB
     env:
       THREDDS_XMX_SIZE: 64G
       THREDDS_XMS_SIZE: 64G  # Same as Xmx to avoid heap-resize GC pauses

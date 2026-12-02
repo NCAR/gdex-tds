@@ -38,7 +38,6 @@ Computing resources (ark:/85065/d7wd3xhc) were provided by the Climate Simulatio
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

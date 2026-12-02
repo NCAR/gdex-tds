@@ -31,7 +31,6 @@ These netCDF files are global gridded 60-second output by the NCAR TIE-GCM v2.0 
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

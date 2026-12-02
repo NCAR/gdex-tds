@@ -31,7 +31,6 @@ The LM and Control simulations both used WACCM6-FV2 (1.9 by 2.5 degree) with mid
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

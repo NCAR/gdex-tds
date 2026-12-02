@@ -46,7 +46,6 @@ CMORPH (CPC MORPHing technique) produces global precipitation analyses at very h
              <exclude wildcard="*.html"/>
              <exclude wildcard="big_endian" atomic="false" collection="true"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

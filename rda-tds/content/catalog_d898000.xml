@@ -29,7 +29,6 @@
         <exclude wildcard="*.tar" />
         <exclude wildcard="*.list" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

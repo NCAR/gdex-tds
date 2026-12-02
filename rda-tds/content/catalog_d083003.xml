@@ -48,7 +48,6 @@ The archive time series is continuously extended to a near-current date. It is n
         <filter>
             <exclude wildcard="*.html"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
      <!--  Aggregations  -->

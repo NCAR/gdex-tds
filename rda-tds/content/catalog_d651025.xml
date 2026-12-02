@@ -47,7 +47,6 @@ CESM Low Warming Atmosphere Post Processed 3-Hourly Averages
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

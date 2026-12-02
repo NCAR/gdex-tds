@@ -39,7 +39,6 @@ The repository also includes namelist files for running the model, a README file
       <filter>
         <exclude wildcard="*.html" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
 
   </dataset>

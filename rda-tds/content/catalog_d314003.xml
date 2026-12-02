@@ -45,7 +45,6 @@ The CRUNCEP is an atmospheric forcing dataset used forcing the land surface mode
              <exclude wildcard="Readme.*"/>
              <exclude wildcard="Readme_*"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

@@ -50,7 +50,6 @@ GEOS5 Atmospheric Forcing data, regridded and prepared as meteorological variabl
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

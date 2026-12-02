@@ -59,7 +59,6 @@ The dataset contains three-dimensional hourly analyses in netCDF format for the 
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

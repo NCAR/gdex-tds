@@ -48,7 +48,6 @@ The dataset is from a high resolution climate change simulation that permits con
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

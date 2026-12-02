@@ -32,7 +32,6 @@ Data description: Post-processed fields from CESM2 initialized seasonal hindcast
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

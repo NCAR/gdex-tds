@@ -54,7 +54,6 @@ NARR reruns from 20090311 to 20091214 are updated on February 4, 2010. In April 
              <exclude wildcard="*.idx"/>
              <exclude wildcard="*grads"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

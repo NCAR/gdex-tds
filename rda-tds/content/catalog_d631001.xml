@@ -45,7 +45,6 @@ The Arctic System Reanalysis version 2(ASRv2) is produced using a new high-resol
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

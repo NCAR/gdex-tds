@@ -31,7 +31,6 @@ For more information about this ensemble visit the CESM CVCWG CESM2 SSP5-8.5 Ens
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

@@ -31,7 +31,6 @@ We have made five sets of CESM WACCM climate simulations to study climate respon
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

@@ -45,7 +45,6 @@ The WFDEI meteorological forcing data set has been generated using the same meth
              <exclude wildcard="Readme.*"/>
              <exclude wildcard="Readme_*"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

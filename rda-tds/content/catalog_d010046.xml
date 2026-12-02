@@ -31,7 +31,6 @@ The dataset is truncated to 75.5S to 75.5N because of some ozone misrepresentati
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

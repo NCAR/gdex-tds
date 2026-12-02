@@ -47,7 +47,6 @@ This GPCC product is recommended to be used when the daily precipitation informa
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

@@ -53,7 +53,6 @@ The simulations were produced as part of a long-term validation effort examining
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

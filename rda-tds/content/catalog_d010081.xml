@@ -31,7 +31,6 @@ Some technical details are that the surface and 3D emissions cycle through 2010,
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

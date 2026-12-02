@@ -31,7 +31,6 @@ long run data is an update for 1 January 2000 - 31 December 2017. The unspecifie
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

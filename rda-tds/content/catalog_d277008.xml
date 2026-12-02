@@ -46,7 +46,6 @@ The through-cloud capabilities of satellite microwave radiometers provides a val
       <filter>
         <exclude wildcard="*.html"/>
       </filter>
-      <addDatasetSize/>
     </datasetScan>
 
   </dataset>

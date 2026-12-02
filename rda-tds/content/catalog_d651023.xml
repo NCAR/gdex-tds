@@ -34,7 +34,6 @@ The past2k simulation was enabled by a Grant of Excellence (141573-053) from the
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

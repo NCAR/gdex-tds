@@ -35,7 +35,6 @@ and files of mostly graphical forecast products derived from the output.</docume
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>
