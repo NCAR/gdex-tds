@@ -71,7 +71,7 @@ webapp:
     ephemeralStorageLimit: 1Gi
   tdm:
     name: gdex-tdm
-    image: docker.io/potatofever/gdex-tdm:v5.7-sha-5c3e517
+    image: docker.io/potatofever/gdex-tdm:v5.7-sha-0a76bdd
     port: 8080
     memory: 6G
     cpu: 2
