@@ -31,7 +31,6 @@ Selected data streams include simulated physical and biogeochemical oceanographi
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

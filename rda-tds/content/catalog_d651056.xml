@@ -35,7 +35,6 @@ The initialization design allows assessment of oceanic (AMOC) and atmospheric co
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

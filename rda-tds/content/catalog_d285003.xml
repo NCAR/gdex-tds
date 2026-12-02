@@ -48,7 +48,6 @@ The analysis is based on the World Ocean Database/Atlas 2005 WOD05/WOA05, ( d285
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
      <!-- Aggregations -->

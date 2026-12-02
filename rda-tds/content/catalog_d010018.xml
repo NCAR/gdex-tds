@@ -65,7 +65,6 @@
         <exclude wildcard="*.x" />
         <exclude wildcard=".*" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

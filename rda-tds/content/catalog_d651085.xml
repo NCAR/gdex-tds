@@ -40,7 +40,6 @@ These runs were supported with resources from NSF OPP (#2045075 and #2044965).</
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

@@ -49,7 +49,6 @@ Atmospheric Forcing data, regridded from the Modern-Era Retrospective analysis f
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

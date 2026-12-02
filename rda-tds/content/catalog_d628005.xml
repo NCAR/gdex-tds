@@ -45,7 +45,6 @@ As a subset of the Japanese 55-year Reanalysis (JRA-55) project, an experiment u
              <exclude wildcard="*.html"/>
              <exclude wildcard="*.htaccess"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

@@ -28,7 +28,6 @@
       <filter>
         <exclude wildcard="*.html" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

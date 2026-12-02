@@ -47,7 +47,6 @@ This dataset is an extension of the older and lower resolution ECMWF operational
             <exclude wildcard="*.html"/>
             <exclude wildcard="*.htaccess"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
      <!--  Aggregations  -->

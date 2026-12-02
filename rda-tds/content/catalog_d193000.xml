@@ -49,7 +49,6 @@ The final products have exactly the same monthly Tmax and Tmin as the CRU data, 
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 <!-- Remove NCML based aggregations from service

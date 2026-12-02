@@ -31,7 +31,6 @@ We examine the response of the Community Earth System Model versions 1 and 2 (CE
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

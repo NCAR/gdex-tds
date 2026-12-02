@@ -33,7 +33,6 @@ This product includes daily and monthly mean files for temperature, salinity, cu
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

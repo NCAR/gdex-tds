@@ -35,7 +35,6 @@ Here we release the nominal 1 degree low-resolution (LR) equivalent simulations 
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

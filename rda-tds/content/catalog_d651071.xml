@@ -37,7 +37,6 @@ Particulate export is projected to decline globally, attributable to decreasing 
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

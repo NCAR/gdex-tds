@@ -32,7 +32,6 @@ The CAM6 output data is in CAM history format and includes three types of files:
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

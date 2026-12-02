@@ -47,7 +47,6 @@ CMORPH produces global precipitation analyses at very high spatial and temporal 
              <exclude wildcard="*.html"/>
              <exclude wildcard="big_endian" atomic="false" collection="true"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

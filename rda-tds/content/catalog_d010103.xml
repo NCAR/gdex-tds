@@ -32,7 +32,6 @@ The data includes the hourly output of the ensemble mean of prior neutral temper
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

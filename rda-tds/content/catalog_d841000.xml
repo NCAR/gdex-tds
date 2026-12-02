@@ -47,7 +47,6 @@ Following conventional nomenclature, the NEXRAD volume scan files are referred t
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
    </dataset>

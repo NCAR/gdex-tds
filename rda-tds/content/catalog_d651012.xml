@@ -31,7 +31,6 @@ Errata: Reid ARDTs have a discontinuity bug at the wrapping point between negati
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

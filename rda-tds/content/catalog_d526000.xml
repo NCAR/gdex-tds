@@ -43,7 +43,6 @@ A daily gridded North American snowfall data with focus on the quality of the in
              <exclude wildcard="*.html"/>
              <exclude wildcard="big_endian" atomic="false" collection="true"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

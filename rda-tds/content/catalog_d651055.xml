@@ -37,7 +37,6 @@ xAER = Everything time evolving except anthropogenic aerosols (10 members)</docu
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

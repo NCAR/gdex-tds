@@ -42,7 +42,6 @@ to justify keeping the data freely available online in the future. Thank you! </
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

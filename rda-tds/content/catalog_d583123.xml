@@ -36,7 +36,6 @@ Simulations are run from 1700 through 2019 using CRU JRA v2 forcing, CO2, land u
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

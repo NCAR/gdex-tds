@@ -49,7 +49,6 @@
              <exclude wildcard="esg" atomic="false" collection="true"/>
              <exclude wildcard="clim" atomic="false" collection="true"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

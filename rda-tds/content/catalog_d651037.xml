@@ -31,7 +31,6 @@ All simulations are performed with the atmosphere-ocean-land-sea ice coupled mod
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

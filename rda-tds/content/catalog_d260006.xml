@@ -31,7 +31,6 @@ Data coverage is the global oceans, but is concentrated around North America. Fl
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

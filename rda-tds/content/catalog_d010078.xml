@@ -36,7 +36,6 @@ This study develops a gridded, observation-based ensemble of precipitation and t
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

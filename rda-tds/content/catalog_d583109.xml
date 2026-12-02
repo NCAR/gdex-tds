@@ -31,7 +31,6 @@ Note that these are "free-running" climate simulations, and so are not represent
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

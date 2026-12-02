@@ -31,7 +31,6 @@ The main conclusions included: (1) GMCP generally outperformed the input dataset
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

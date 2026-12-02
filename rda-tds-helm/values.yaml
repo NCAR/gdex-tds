@@ -85,6 +85,12 @@ webapp:
         Disallow: /thredds/catalog/*dataset=
         Disallow: /thredds/catalog/*.xml
         Crawl-delay: 10
+    # Traefik only: nginx read-through cache for generated catalog pages (see templates/catalog-cache.yaml)
+    catalogCache:
+      enabled: true
+      replicas: 2
+      ttl: 10m          # how long a catalog page is served without asking TDS again (new data appears after at most this)
+      maxSizeMi: 1024   # disk cache per replica (emptyDir), in MiB
     env:
       THREDDS_XMX_SIZE: 64G
       THREDDS_XMS_SIZE: 64G  # Same as Xmx to avoid heap-resize GC pauses
