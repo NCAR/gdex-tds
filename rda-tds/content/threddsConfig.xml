@@ -209,7 +209,7 @@
   </WMS>
 
   <NCISO>
-    <ncmlAllow>true</ncmlAllow>
+    <ncmlAllow>false</ncmlAllow>
     <uddcAllow>true</uddcAllow>
     <isoAllow>true</isoAllow>
   </NCISO>
