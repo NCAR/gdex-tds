@@ -33,7 +33,6 @@
         <exclude wildcard="*.x" />
        
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

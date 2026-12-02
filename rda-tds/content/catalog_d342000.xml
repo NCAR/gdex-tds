@@ -47,7 +47,6 @@ This product is a reanalysis of MOPITT CO observations within the Community Atmo
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

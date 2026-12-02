@@ -33,7 +33,6 @@ The indices are derived from the 100-member LENS2 ensemble and the 21-member E3S
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

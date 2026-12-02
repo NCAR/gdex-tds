@@ -1,0 +1,158 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.catalogCache.enabled }}
+# Read-through nginx cache for the generated HTML/XML catalog pages (/thredds/catalog...). Every miss makes TDS scan the
+# directory and build the page; crawlers walk thousands of these. Catalogs only change when data is added, so a short TTL is safe.
+#
+#   client -> Traefik (g-rewrite, ratelimit, inflightreq) -> catalog-cache (nginx) -> rda-tds Service (Tomcat)
+#
+# - proxy_cache_lock: concurrent misses for the same page produce ONE request to TDS (stampede protection).
+# - proxy_cache_use_stale: serves the old copy while refreshing, and if TDS is slow/down.
+# - Only GET/HEAD 200 responses are cached; Set-Cookie is dropped so JSESSIONID never keys a cache entry.
+# - Cache key includes host + scheme + URI + query, so ?dataset=... pages are cached per dataset.
+# - X-Forwarded-For is passed through unchanged: Tomcat's RemoteIpValve (server.xml) trusts it from pod IPs 10.0.*.* to log
+#   the real client. Cache hits never reach Tomcat, so they are absent from the Tomcat access log (use Traefik logs for those).
+# - Cache is an emptyDir per replica (lost on restart; that is fine, it just refills).
+# - Routing: the Ingress below is more specific than the main "/" ingress, so it wins. Do not add catalog paths to heavyPaths.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.webapp.name }}-catalog-cache
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+data:
+  default.conf: |
+    proxy_cache_path /var/cache/nginx/catalog levels=1:2 keys_zone=catalog:10m max_size={{ .Values.webapp.tds.catalogCache.maxSizeMi }}m inactive=1d use_temp_path=off;
+
+    server {
+      listen 80;
+      location / {
+        proxy_pass http://{{ .Values.webapp.name }}:{{ .Values.webapp.tds.port }};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $http_x_forwarded_port;
+        proxy_read_timeout {{ .Values.webapp.tds.responseTimeout }}s;
+
+        proxy_cache catalog;
+        proxy_cache_key "$http_x_forwarded_proto://$host$request_uri";
+        proxy_cache_methods GET HEAD;
+        proxy_cache_valid 200 {{ .Values.webapp.tds.catalogCache.ttl }};
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout {{ .Values.webapp.tds.responseTimeout }}s;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_background_update on;
+        proxy_ignore_headers Set-Cookie Cache-Control Expires;
+        proxy_hide_header Set-Cookie;
+        add_header X-Cache-Status $upstream_cache_status always;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.webapp.name }}-catalog-cache
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.webapp.name }}-catalog-cache
+    group: {{ .Values.webapp.group }}
+spec:
+  replicas: {{ .Values.webapp.tds.catalogCache.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.webapp.name }}-catalog-cache
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.webapp.name }}-catalog-cache
+      annotations:
+        checksum/config: {{ printf "%s|%v|%s|%s" .Values.webapp.tds.catalogCache.ttl .Values.webapp.tds.catalogCache.maxSizeMi (toString .Values.webapp.tds.responseTimeout) (toString .Values.webapp.tds.port) | sha256sum }}
+    spec:
+      containers:
+      - name: cache
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: "1"
+            memory: 512Mi
+            ephemeral-storage: {{ add .Values.webapp.tds.catalogCache.maxSizeMi 256 }}Mi
+        readinessProbe:
+          tcpSocket:
+            port: 80
+        volumeMounts:
+        - name: config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
+        - name: cache
+          mountPath: /var/cache/nginx
+      volumes:
+      - name: config
+        configMap:
+          name: {{ .Values.webapp.name }}-catalog-cache
+      - name: cache
+        emptyDir:
+          sizeLimit: {{ add .Values.webapp.tds.catalogCache.maxSizeMi 256 }}Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.webapp.name }}-catalog-cache
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.webapp.name }}-catalog-cache
+    group: {{ .Values.webapp.group }}
+spec:
+  selector:
+    app: {{ .Values.webapp.name }}-catalog-cache
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.webapp.name }}-catalog-cache
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+  annotations:
+    cert-manager.io/cluster-issuer: "incommon"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: "{{ .Release.Namespace }}-{{ .Values.webapp.name }}-g-rewrite@kubernetescrd,{{ .Release.Namespace }}-{{ .Values.webapp.name }}-ratelimit@kubernetescrd,{{ .Release.Namespace }}-{{ .Values.webapp.name }}-inflightreq@kubernetescrd"
+spec:
+  ingressClassName: {{ .Values.webapp.ingress.className }}
+  tls:
+    - hosts:
+      - {{ .Values.webapp.tls.fqdn }}
+      - {{ .Values.webapp.tls.fqdn2 }}
+      - {{ .Values.webapp.tls.fqdn3 }}
+      secretName: {{ .Values.webapp.tls.secretName }}
+  rules:
+  {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+  - host: {{ $fqdn }}
+    http:
+      paths:
+      - path: /thredds/catalog
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ $.Values.webapp.name }}-catalog-cache
+            port:
+              number: 80
+      - path: /thredds/catalog.html
+        pathType: Exact
+        backend:
+          service:
+            name: {{ $.Values.webapp.name }}-catalog-cache
+            port:
+              number: 80
+  {{- end }}
+{{- end }}

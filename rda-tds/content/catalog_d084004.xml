@@ -44,7 +44,6 @@ The NCEP operational Global Data Assimilation System surface flux grids are on a
         <filter>
             <exclude wildcard="*.html"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
      <!--  Aggregations  -->

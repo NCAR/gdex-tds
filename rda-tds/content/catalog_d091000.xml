@@ -46,7 +46,6 @@ The main R2 products archived at NCAR consitute of 6 subgroups: pressure level a
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

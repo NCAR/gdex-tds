@@ -32,7 +32,6 @@ This dataset contains subseasonal-to-seasonal (S2S) hindcasts with CESM2 that we
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

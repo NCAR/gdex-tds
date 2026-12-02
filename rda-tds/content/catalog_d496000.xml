@@ -48,7 +48,6 @@ The GPCC Full Data Reanalysis is the most accurate in situ precipitation reanaly
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

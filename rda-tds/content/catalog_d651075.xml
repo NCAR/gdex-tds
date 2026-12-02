@@ -35,7 +35,6 @@ The model code and case setups for the CESM2 CMIP5 Forcing Experiments can be fo
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

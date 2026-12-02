@@ -41,7 +41,6 @@ high-resolution (250 m) maps were developed for daily rainfall and daily maximum
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

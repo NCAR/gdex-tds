@@ -46,7 +46,6 @@ A global, 50-year, dataset of meteorological forcings has been developed that ca
              <exclude wildcard="Readme.*"/>
              <exclude wildcard="Readme_*"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
  </dataset>

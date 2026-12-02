@@ -31,7 +31,6 @@ This dataset contains outputs for initialized seasonal hindcasts with CESM2 perf
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

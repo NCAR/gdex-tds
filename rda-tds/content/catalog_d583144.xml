@@ -31,7 +31,6 @@ Simulations are driven by the anthropogenic emissions provided by the Copernicus
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

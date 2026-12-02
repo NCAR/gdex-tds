@@ -1,0 +1,48 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.fileServerPaths.enabled }}
+# Router for file downloads (e.g. /thredds/fileServer). Same pattern as ingressroute-heavy.yaml: it repeats the main
+# middlewares and adds download-specific concurrency caps, kept separate from the heavy (ncss/dodsC) caps so long
+# downloads cannot use up the heavy-request slots, and the other way round.
+#
+# Why an IngressRoute and not an Ingress: Traefik builds one router per host x path rule and every router gets its OWN
+# copy of each middleware, so inFlightReq counters are not shared between routers. The old Ingress made one router per
+# hostname (3), letting one client IP hold up to 3x the intended downloads. One rule matching every host and path =
+# ONE router = one shared counter per Traefik instance. Do not split this into several routes/rules.
+#
+# Priority: pinned so this rule (longer than the main ingress) still loses to the per-dataset block routers
+# (ingress-data-block.yaml, /thredds/fileServer/files/<dsid>). See fileServerPaths.priority in values.yaml.
+# Exceeding a cap returns 429 to the client.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ .Values.webapp.name }}-fileserver
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      priority: {{ .Values.webapp.tds.fileServerPaths.priority }}
+      {{- $hosts := list }}
+      {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+      {{- $hosts = append $hosts (printf "Host(`%s`)" $fqdn) }}
+      {{- end }}
+      {{- $paths := list }}
+      {{- range .Values.webapp.tds.fileServerPaths.paths }}
+      {{- $paths = append $paths (printf "PathPrefix(`%s`)" .) }}
+      {{- end }}
+      match: ({{ join " || " $hosts }}) && ({{ join " || " $paths }})
+      middlewares:
+        - name: {{ .Values.webapp.name }}-g-rewrite
+        - name: {{ .Values.webapp.name }}-ratelimit
+        - name: {{ .Values.webapp.name }}-inflightreq
+        - name: {{ .Values.webapp.name }}-fileserver-inflight-ip
+        - name: {{ .Values.webapp.name }}-fileserver-inflight-global
+      services:
+        - name: {{ .Values.webapp.name }}
+          port: {{ .Values.webapp.tds.port }}
+          serversTransport: {{ .Values.webapp.name }}-transport
+  tls:
+    secretName: {{ .Values.webapp.tls.secretName }}
+{{- end }}

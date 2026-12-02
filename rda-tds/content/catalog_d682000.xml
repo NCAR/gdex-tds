@@ -46,7 +46,6 @@ Interannual variability in atmospheric carbon monoxide (CO) between 2001 and 201
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

@@ -1,0 +1,17 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.wmsPaths.enabled }}
+# Single shared concurrency cap for WMS (see ingressroute-wms.yaml). The key is the constant header stamped by
+# wms-bucket, so all hostnames and all client IPs share one counter. Counted per Traefik instance, so the effective
+# cap is this value x number of Traefik replicas. Exceeding it returns 429 before the request reaches Tomcat.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.webapp.name }}-wms-inflight-global
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  inFlightReq:
+    amount: {{ .Values.webapp.tds.wmsPaths.limitGlobal }}
+    sourceCriterion:
+      requestHeaderName: X-Inflight-Bucket
+{{- end }}

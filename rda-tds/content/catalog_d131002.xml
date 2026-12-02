@@ -51,7 +51,6 @@ The Twentieth Century Reanalysis Project version 2c used resources of the Nation
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
      <!-- Aggregations -->

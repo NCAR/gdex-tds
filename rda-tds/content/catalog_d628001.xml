@@ -54,7 +54,6 @@ The Data Support Section (DSS) at NCAR has processed the 1.25 degree version of 
              <exclude wildcard="*.html"/>
              <exclude wildcard="*.htaccess"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

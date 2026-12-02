@@ -51,7 +51,6 @@ Historical Unidata Internet Data Distribution (IDD) Global Observational Data ar
              <exclude wildcard="ddplus*" atomic="false" collection="true"/>
              <exclude wildcard="old*" atomic="false" collection="true"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
   </dataset>

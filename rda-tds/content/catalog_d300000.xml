@@ -47,7 +47,6 @@ Since April 2015, NCAR's Mesoscale and Microscale Meteorology (MMM) Laboratory, 
         <filter>
             <exclude wildcard="*.html"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
       <!--  Aggregations  -->

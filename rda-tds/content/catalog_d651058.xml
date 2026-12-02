@@ -31,7 +31,6 @@ More information about this dataset can be found on the CESM1 Last Millennium En
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

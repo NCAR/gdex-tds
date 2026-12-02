@@ -1,0 +1,111 @@
+{{- if .Values.webapp.tds.robots.enabled }}
+# Serves /robots.txt on all three hostnames. The TDS webapp lives under /thredds, so it cannot serve a root-level file;
+# a tiny nginx pod (same pattern as deny-backend.yaml) serves the ConfigMap below instead. The Ingress path is Exact, so it
+# beats the catch-all "/" rule of the main ingress on both Traefik and nginx. No rate-limit middlewares: the file is tiny.
+# Edit the rules in values.yaml (webapp.tds.robots.content); the pod restarts automatically when they change (checksum annotation).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.webapp.name }}-robots
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+data:
+  robots.txt: |
+{{ .Values.webapp.tds.robots.content | indent 4 }}
+  default.conf: |
+    server {
+      listen 80;
+      location = /robots.txt {
+        root /usr/share/nginx/html;
+        default_type text/plain;
+        add_header Cache-Control "public, max-age=3600";
+      }
+      location / {
+        return 404;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.webapp.name }}-robots
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.webapp.name }}-robots
+    group: {{ .Values.webapp.group }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.webapp.name }}-robots
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.webapp.name }}-robots
+      annotations:
+        checksum/config: {{ .Values.webapp.tds.robots.content | sha256sum }}
+    spec:
+      containers:
+      - name: robots
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        volumeMounts:
+        - name: config
+          mountPath: /usr/share/nginx/html/robots.txt
+          subPath: robots.txt
+        - name: config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
+      volumes:
+      - name: config
+        configMap:
+          name: {{ .Values.webapp.name }}-robots
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.webapp.name }}-robots
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.webapp.name }}-robots
+    group: {{ .Values.webapp.group }}
+spec:
+  selector:
+    app: {{ .Values.webapp.name }}-robots
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.webapp.name }}-robots
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  ingressClassName: {{ .Values.webapp.ingress.className }}
+  rules:
+  {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+  - host: {{ $fqdn }}
+    http:
+      paths:
+      - path: /robots.txt
+        pathType: Exact
+        backend:
+          service:
+            name: {{ $.Values.webapp.name }}-robots
+            port:
+              number: 80
+  {{- end }}
+{{- end }}

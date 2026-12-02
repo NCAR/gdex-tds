@@ -39,7 +39,6 @@ Files beginning with "swarm_x" contain the results of comparisons between the en
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

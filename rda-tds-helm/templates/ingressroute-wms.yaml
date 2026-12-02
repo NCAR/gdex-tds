@@ -1,0 +1,48 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.wmsPaths.enabled }}
+# Router for WMS (/thredds/wms). WMS requests on curvilinear (2D lat/lon) datasets make EDAL build a lookup table
+# (LookUpTableGrid.generate -> CurvilinearCoords) of ~0.5 GB of boxed Doubles per request, ~14 s each. Heap dumps of the
+# 2026-12-02 OOMs showed ~22-27 GB of these (9 held by live request threads). WMS traffic is low volume (~500 requests/h),
+# so a small shared concurrency cap bounds that memory (cap x ~0.5 GB) while rejecting little.
+# Kept as its own router/bucket, separate from the heavy (ncss/dodsC) caps, so WMS crawlers cannot take data-request
+# slots and the other way round (same reasoning as ingressroute-fileserver.yaml).
+#
+# One rule matching every host and path = ONE router = one shared counter per Traefik instance (see ingressroute-heavy.yaml
+# for why this must not be split into several routes/rules).
+# Priority is pinned: above the main ingress (rule length 50-54), below the WMS block routers (ingress-wmsold-block.yaml 65+,
+# ingress-data-block.yaml 68+) so blocked datasets still get denied. See wmsPaths.priority in values.yaml.
+# Exceeding the cap returns 429 to the client.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ .Values.webapp.name }}-wms
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      priority: {{ .Values.webapp.tds.wmsPaths.priority }}
+      {{- $hosts := list }}
+      {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+      {{- $hosts = append $hosts (printf "Host(`%s`)" $fqdn) }}
+      {{- end }}
+      {{- $paths := list }}
+      {{- range .Values.webapp.tds.wmsPaths.paths }}
+      {{- $paths = append $paths (printf "PathPrefix(`%s`)" .) }}
+      {{- end }}
+      match: ({{ join " || " $hosts }}) && ({{ join " || " $paths }})
+      middlewares:
+        - name: {{ .Values.webapp.name }}-g-rewrite
+        - name: {{ .Values.webapp.name }}-ratelimit
+        - name: {{ .Values.webapp.name }}-inflightreq
+        - name: {{ .Values.webapp.name }}-wms-bucket
+        - name: {{ .Values.webapp.name }}-wms-inflight-global
+      services:
+        - name: {{ .Values.webapp.name }}
+          port: {{ .Values.webapp.tds.port }}
+          serversTransport: {{ .Values.webapp.name }}-transport
+  tls:
+    secretName: {{ .Values.webapp.tls.secretName }}
+{{- end }}

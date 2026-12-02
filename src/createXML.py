@@ -280,7 +280,7 @@ if __name__ == '__main__':
         exclude = ET.SubElement(scan_filter, 'exclude')
         exclude.attrib['wildcard'] = pattern
 
-    ET.SubElement(datasetScan, 'addDatasetSize')
+    # addDatasetSize intentionally omitted: it stats every file on each catalog page build (slow on the campaign mount)
 
     # Create Feature Collections
     #FC = ET.SubElement(dataset,'featureCollection')#ds2

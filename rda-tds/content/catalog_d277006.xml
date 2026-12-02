@@ -50,7 +50,6 @@
       <filter>
         <exclude wildcard="*.html"/>
       </filter>
-      <addDatasetSize/>
     </datasetScan>
 
     <!-- Aggregations -->

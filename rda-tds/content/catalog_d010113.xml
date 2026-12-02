@@ -33,7 +33,6 @@ This collection contains the raw WRF-Hydro outputs and the outputs from both ret
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

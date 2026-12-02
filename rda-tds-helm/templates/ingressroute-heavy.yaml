@@ -1,0 +1,50 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.heavyPaths.enabled }}
+# Router for CPU-heavy paths (e.g. NCSS subsetting, OPeNDAP). Replaces the former Ingress of the same purpose.
+#
+# Why an IngressRoute and not an Ingress: Traefik builds one router per host x path rule, and every router gets its OWN
+# copy of each middleware, so an inFlightReq counter is not shared between routers. With 3 hostnames x 2 paths the old
+# Ingress made 6 routers, letting one client IP hold up to (limitPerIp x replicas x 6) heavy requests instead of
+# (limitPerIp x replicas). One rule matching every host and path = ONE router = one shared counter per Traefik instance.
+# Do not split this back into several routes/rules, or the caps multiply again.
+#
+# Priority: Traefik ranks routers by rule length unless priority is set, and this rule is far longer than the main
+# ingress (/thredds) and the per-dataset block routers (ingress-data-block.yaml, /thredds/<svc>/files/<dsid>). It must beat the main
+# ingress but LOSE to the block routers, so the priority is pinned (see heavyPaths.priority in values.yaml).
+#
+# The /g/ legacy URLs still match because the path prefix is checked before g-rewrite runs.
+# Exceeding a cap returns 429 to the client.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ .Values.webapp.name }}-heavy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      priority: {{ .Values.webapp.tds.heavyPaths.priority }}
+      {{- $hosts := list }}
+      {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+      {{- $hosts = append $hosts (printf "Host(`%s`)" $fqdn) }}
+      {{- end }}
+      {{- $paths := list }}
+      {{- range .Values.webapp.tds.heavyPaths.paths }}
+      {{- $paths = append $paths (printf "PathPrefix(`%s`)" .) }}
+      {{- end }}
+      match: ({{ join " || " $hosts }}) && ({{ join " || " $paths }})
+      middlewares:
+        - name: {{ .Values.webapp.name }}-g-rewrite
+        - name: {{ .Values.webapp.name }}-ratelimit
+        - name: {{ .Values.webapp.name }}-inflightreq
+        - name: {{ .Values.webapp.name }}-heavy-inflight-ip
+        - name: {{ .Values.webapp.name }}-heavy-inflight-global
+      services:
+        - name: {{ .Values.webapp.name }}
+          port: {{ .Values.webapp.tds.port }}
+          serversTransport: {{ .Values.webapp.name }}-transport
+  tls:
+    secretName: {{ .Values.webapp.tls.secretName }}
+{{- end }}

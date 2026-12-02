@@ -43,7 +43,6 @@ The Standardized Precipitation Index (SPI) is commonly used to monitor drought a
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
     </dataset>

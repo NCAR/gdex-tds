@@ -42,7 +42,6 @@ This dataset includes climate model output data from NCAR's Community Earth Syst
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

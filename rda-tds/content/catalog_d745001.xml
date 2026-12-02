@@ -45,7 +45,6 @@ The CCMP data set combines cross-calibrated satellite microwave winds and instru
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

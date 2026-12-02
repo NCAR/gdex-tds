@@ -48,7 +48,6 @@ The Hadley Centre at the U.K. Met Office has created a global sub-daily dataset 
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
   </dataset>

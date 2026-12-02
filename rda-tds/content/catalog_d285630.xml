@@ -41,7 +41,6 @@ The data files were constructed using a Python script that users can use to crea
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

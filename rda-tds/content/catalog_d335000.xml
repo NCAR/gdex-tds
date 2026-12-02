@@ -49,7 +49,6 @@ Online archives include 1 year of data, and are populated daily with model outpu
         <filter>
             <exclude wildcard="*.html"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
      <!--  Aggregations  -->

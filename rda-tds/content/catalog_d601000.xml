@@ -47,7 +47,6 @@ Data are available as monthly time series files in NetCDF. The data currently pr
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
      <!-- Aggregations -->

@@ -45,7 +45,6 @@ The Arctic System Reanalysis (ASR) is produced using a high-resolution version o
          <filter>
              <exclude wildcard="*.html"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

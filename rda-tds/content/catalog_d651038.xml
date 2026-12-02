@@ -35,7 +35,6 @@ Parameter values are provided in the PPE Parameter File. More details can be fou
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

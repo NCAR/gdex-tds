@@ -55,7 +55,6 @@ NCAR's Data Support Section (DSS) is performing and supplying a grid transformed
              <exclude wildcard="*.html"/>
              <exclude wildcard="*.htaccess"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
      <!-- Aggregations -->

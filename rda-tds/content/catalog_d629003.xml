@@ -52,7 +52,6 @@ d629003 represents a transformed version of the raw ECMWF YOTC archive (d629000)
              <exclude wildcard="*.html"/>
              <exclude wildcard="*.htaccess"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
      <!-- Aggregations -->

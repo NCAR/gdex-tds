@@ -32,7 +32,6 @@ The Community Earth System Model (CESM2.1) CISM2 JG/BG simulations include Atmos
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

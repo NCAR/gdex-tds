@@ -32,7 +32,6 @@ The resulting dataset provides spatially distributed simulations of snow water e
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

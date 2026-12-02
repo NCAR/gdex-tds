@@ -54,7 +54,6 @@
         <exclude wildcard=".*/" />
         <exclude wildcard="*.htaccess" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

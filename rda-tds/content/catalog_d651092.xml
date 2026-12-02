@@ -43,7 +43,6 @@ LR Eocene 6xCO2: b.e13.B1850C5.ne30_g16.icesm13_ihesp.eocene_06x.003</documentat
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

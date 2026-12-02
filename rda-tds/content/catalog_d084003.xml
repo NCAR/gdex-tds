@@ -42,7 +42,6 @@ The NCEP operational Global Forecast System auxiliary analysis and forecast grid
         <filter>
             <exclude wildcard="*.html"/>
         </filter>
-        <addDatasetSize/>
      </datasetScan>
 
      <!--  Aggregations  -->

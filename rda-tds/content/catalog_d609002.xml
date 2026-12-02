@@ -59,7 +59,6 @@ Starting from January 1, 2013, NCEP's operational NAM (40 km, grid 212) 6-hourly
              <exclude wildcard="*.idx"/>
              <exclude wildcard="*grads"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

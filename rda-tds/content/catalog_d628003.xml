@@ -48,7 +48,6 @@ The Data Support Section at NCAR has downloaded all JRA-55C data. The entire arc
              <exclude wildcard="*.html"/>
              <exclude wildcard="*.htaccess"/>
          </filter>
-         <addDatasetSize/>
      </datasetScan>
 
 

@@ -33,7 +33,6 @@ For all the simulations this dataset includes: 1) the WRF simulations (1 km grid
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>

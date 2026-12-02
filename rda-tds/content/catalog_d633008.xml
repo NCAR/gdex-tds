@@ -35,7 +35,6 @@ The core of ERA5-Land is the Tiled ECMWF Scheme for Surface Exchanges over Land 
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-      <addDatasetSize />
     </datasetScan>
   </dataset>
 </catalog>
