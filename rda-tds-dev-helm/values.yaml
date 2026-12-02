@@ -46,6 +46,12 @@ webapp:
     env:
       TDM_XMX_SIZE: "5G"
       TDM_XMS_SIZE: "2G"
+      # TDS and TDM share a pod, so the TDS is reachable on localhost
+      TDS_HOST: "http://localhost:8080/"
+      # root of the TDM content dir (Dockerfile-tdm copies config to <root>/thredds)
+      TDS_CONTENT_ROOT_PATH: "/usr/local/tomcat/content/tdm"
+    # existing k8s Secret holding the TDM->TDS trigger password (key TDM_PW)
+    credentialsSecret: tdm-credentials
   volume1:
     name: campaign
     server: gladedm1.ucar.edu

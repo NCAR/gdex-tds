@@ -53,4 +53,10 @@
   <user username="both" password="<must-be-changed>" roles="tomcat,role1"/>
   <user username="role1" password="<must-be-changed>" roles="role1"/>
 -->
+
+<!-- TDM -> TDS collection-trigger account (required by the 5.10+ TDM image).
+     password = SHA-512 hex digest of the cleartext stored in k8s secret tdm-credentials (key TDM_PW).
+     Needs the sha-512 CredentialHandler in server.xml. -->
+<role rolename="tdsTrigger"/>
+<user username="tdm" password="432cdedb1309f54c5efb161c193c5ca1d5ad9e8b96df3d833cd971580c976a544e59c3a5406e1a9fac1d8ec184bdf394fbbc0d7e3f4bc2d96421627f4b846717" roles="tdsTrigger"/>
 </tomcat-users>
