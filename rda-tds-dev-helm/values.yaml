@@ -1,5 +1,5 @@
-replicaCount: 3
-revisionHistoryCount: 9
+replicaCount: 1
+revisionHistoryCount: 3
 
 webapp:
   name: rda-tds-dev
@@ -18,7 +18,7 @@ webapp:
     # load_balance: ewma  # Enable weighted load balancing to avoid traffic concentrate on a subset of pods 
     image: docker.io/potatofever/rda-tds:sha-739e830
     port: 8080
-    memory: 40G
+    memory: 32G
     cpu: 5
     ephemeralStorageLimit: 5Gi
     responseTimeout: 180
@@ -27,7 +27,7 @@ webapp:
     limit_rps_burst: 10
  
     env:
-      THREDDS_XMX_SIZE: 32G
+      THREDDS_XMX_SIZE: 20G
       THREDDS_XMS_SIZE: 10G
   logs: 
     name: rda-dev-logs
