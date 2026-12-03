@@ -1,0 +1,110 @@
+# Build the TDS (and TDM) image for the DEV site from `develop` and record the new tags there.
+#
+# Flow: work on a feature branch -> merge it into develop -> this workflow runs on the merge,
+# builds from develop, pushes the images to Docker Hub and commits the new image tags to
+# rda-tds-dev-helm/values.yaml ON develop -> Argo CD picks that up.
+# Feature branches never touch the image tag lines, so they never conflict on them.
+#
+# Triggers: a push to develop that changes anything under rda-tds/ , or manual run from the
+# Actions tab. The bot's tag commit only changes rda-tds-dev-helm/ and is pushed with
+# GITHUB_TOKEN (which does not trigger workflows), so it cannot re-trigger this build.
+# It never touches rda-tds-helm/ (production).
+
+name: Build Dev Image and Update Dev Helm Chart
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'rda-tds/**'
+  workflow_dispatch:
+    inputs:
+      build_tdm:
+        description: "Also build and update the TDM image"
+        type: boolean
+        default: true
+
+jobs:
+  build_dev:
+    name: Build dev images and commit tags to develop
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/Denver
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Set image tags
+        id: tags
+        run: |
+          short=$(git rev-parse --short=7 HEAD)
+          echo "tag=sha-${short}" >> "$GITHUB_OUTPUT"
+
+      # Unidata prunes old tags, so keep our own copy of the base image (same as the prod workflows).
+      - name: Mirror upstream base images
+        run: |
+          mirror() {  # $1 = Dockerfile, $2 = upstream repo, $3 = mirror repo
+            version=$(grep '^FROM' "$1" | sed 's/.*://')
+            if curl -sf "https://hub.docker.com/v2/repositories/$3/tags/${version}/" > /dev/null; then
+              echo "$3:${version} already exists, skipping"
+            else
+              docker pull "$2:${version}"
+              docker tag "$2:${version}" "$3:${version}"
+              docker push "$3:${version}"
+            fi
+          }
+          mirror rda-tds/Dockerfile-tds unidata/thredds-docker potatofever/thredds-docker-mirror
+          if [ "${{ github.event_name == 'push' || inputs.build_tdm }}" = "true" ]; then
+            mirror rda-tds/Dockerfile-tdm unidata/tdm-docker potatofever/tdm-docker-mirror
+          fi
+
+      - name: Build and push TDS image
+        uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671
+        with:
+          context: rda-tds
+          file: rda-tds/Dockerfile-tds
+          push: true
+          tags: potatofever/rda-tds:${{ steps.tags.outputs.tag }}
+
+      - name: Build and push TDM image
+        if: ${{ github.event_name == 'push' || inputs.build_tdm }}
+        uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671
+        with:
+          context: rda-tds
+          file: rda-tds/Dockerfile-tdm
+          push: true
+          tags: potatofever/gdex-tdm:${{ steps.tags.outputs.tag }}
+
+      - name: Update dev helm values
+        run: |
+          f=rda-tds-dev-helm/values.yaml
+          sed -i -E "s#(potatofever/rda-tds):.*#\1:${{ steps.tags.outputs.tag }}#" "$f"
+          if [ "${{ github.event_name == 'push' || inputs.build_tdm }}" = "true" ]; then
+            sed -i -E "s#(potatofever/gdex-tdm):.*#\1:${{ steps.tags.outputs.tag }}#" "$f"
+          fi
+          git diff -- "$f"
+
+      - name: Commit tags to the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- rda-tds-dev-helm/values.yaml; then
+            echo "tags already up to date, nothing to commit"
+            exit 0
+          fi
+          git add rda-tds-dev-helm/values.yaml
+          git commit -m "Update dev image tags to ${{ steps.tags.outputs.tag }}"
+          # if you pushed again while this ran, rebase our one commit on top
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:${BRANCH}"

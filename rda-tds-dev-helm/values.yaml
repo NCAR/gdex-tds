@@ -16,15 +16,15 @@ webapp:
     className: traefik-external
   container: 
     # load_balance: ewma  # Enable weighted load balancing to avoid traffic concentrate on a subset of pods 
-    image: docker.io/potatofever/rda-tds:sha-739e830
+    image: docker.io/potatofever/rda-tds:sha-fc785fc
     port: 8080
     memory: 32G
     cpu: 5
     ephemeralStorageLimit: 5Gi
     responseTimeout: 180
-    limit_connections: 1
-    limit_rps: 5
-    limit_rps_burst: 10
+    limit_connections: 15
+    limit_rps: 30
+    limit_rps_burst: 60
  
     env:
       THREDDS_XMX_SIZE: 20G
@@ -38,7 +38,7 @@ webapp:
     ephemeralStorageLimit: 1Gi
   tdm:
     name: gdex-dev-tdm
-    image: docker.io/potatofever/gdex-tdm:sha-4f85cd4
+    image: docker.io/potatofever/gdex-tdm:sha-fc785fc
     port: 8080
     memory: 6G
     cpu: 2
@@ -46,6 +46,12 @@ webapp:
     env:
       TDM_XMX_SIZE: "5G"
       TDM_XMS_SIZE: "2G"
+      # TDS and TDM share a pod, so the TDS is reachable on localhost
+      TDS_HOST: "http://localhost:8080/"
+      # root of the TDM content dir (Dockerfile-tdm copies config to <root>/thredds)
+      TDS_CONTENT_ROOT_PATH: "/usr/local/tomcat/content/tdm"
+    # existing k8s Secret holding the TDM->TDS trigger password (key TDM_PW)
+    credentialsSecret: tdm-credentials
   volume1:
     name: campaign
     server: gladedm1.ucar.edu
