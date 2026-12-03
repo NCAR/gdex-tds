@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog name="Model insights into the ice-ocean exchange and variability of microplastics in the Arctic Ocean" xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!--Top level dataset: Needed to set metadata for Files & Aggregations-->
+  <dataset name="Model insights into the ice-ocean exchange and variability of microplastics in the Arctic Ocean">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+      <dataFormat>NetCDF</dataFormat>
+      <dataType>GRID</dataType>
+      <documentation type="Rights">Freely Available</documentation>
+      <documentation xlink:href="http://gdex.ucar.edu/datasets/d651094/" xlink:title="NCAR GDEX - Model insights into the ice-ocean exchange and variability of microplastics in the Arctic Ocean(d651094)" />
+      <documentation type="summary">Microplastics (MP) have become a pervasive contaminant throughout the global ocean, with high concentrations observed even in Arctic sea ice. However, the processes driving temporal and spatial variability in MP concentrations in Arctic sea ice and ocean, including the elevated concentrations in Arctic sea ice compared to the underlying ocean, are not yet understood. To improve understanding of ice-ocean exchange and transport of MP in the Arctic, we have implemented positively and neutrally buoyant MP as passive tracers in the sea ice and ocean components of a global climate model, the Community Earth System Model version 2.3 (CESM2.3). Our simulations demonstrate that enhanced MP concentrations in Arctic sea ice relative to the underlying ocean are primarily driven by the uptake of MP during ice formation being higher than release during surface ice melt. Temporal variability in sea ice MP is closely linked to sea ice thickness and is less sensitive to variability in surface ocean MP. We find that Arctic sea ice acts as a seasonal sink for MP, with only a minor influence on MP distributions at lower latitudes. In addition, the model results suggest that seasonal and regional variability should be considered when interpreting observations of MP abundance and distributions, particularly in the Barents and Kara Seas, where pronounced seasonal variability in positively buoyant MP is simulated.
+
+For a complete list of available variables click on the Documentation Tab.</documentation>
+      <creator>
+        <name vocabulary="DIF">UCAR/NCAR/CGD</name>
+        <contact url="none" />
+      </creator>
+      <authority>edu.ucar.gdex</authority>
+      <publisher>
+        <name vocabulary="DIF">NCAR/GDEX</name>
+        <contact url="http://gdex.ucar.edu/" email="datahelp@ucar.edu" />
+    </publisher>
+    </metadata>
+    <!--Files-->
+    <datasetScan name="d651094 Files" path="files/d651094" location="/data/rda/data/d651094/">
+      <metadata inherited="true">
+        <serviceName>all</serviceName>
+      </metadata>
+      <filter>
+        <exclude wildcard="*.html" />
+        <exclude wildcard="*.x" />
+        <exclude wildcard=".*" />
+        <exclude wildcard=".*/" />
+      </filter>
+    </datasetScan>
+  </dataset>
+</catalog>
