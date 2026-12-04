@@ -4,6 +4,9 @@
 # .vscode directory
 .vscode/
 
+# .claude directory
+.claude/
+
 # Environment variables
 .env
 
