@@ -50,8 +50,19 @@ webapp:
         - /thredds/ncss
         - /thredds/dodsC
       limitPerIp: 2       # max concurrent heavy requests per client IP
-      limitGlobal: 20     # max concurrent heavy requests per hostname per Traefik instance (~3 pods x 8 CPU)
+      limitGlobal: 20     # max concurrent heavy requests per hostname per Traefik instance (was 20; 2026-12-04 OOM had 40 NCSS/OPeNDAP requests in one pod). ERA5 (era5Paths below) is NOT counted here
       priority: 65        # Traefik router priority (see ingressroute-heavy.yaml): must be above the main ingress (rule length 50-54) and below the per-dataset block routers (69+)
+    # Traefik only: dedicated, tighter caps for NCSS + OPeNDAP on ERA5 (see ingressroute-era5.yaml). ERA5 pressure-level files are chunked
+    # as one whole-globe block (37 levels x 721 x 1440 floats = 146 MB), so even a small lat/lon box decompresses several such blocks:
+    # ~0.5 GB+ of heap per request. 30 of these at once (2026-12-04, 21 client IPs) exhausted the 64 GB heap. These requests match this
+    # router instead of heavyPaths, so they use their own counters (Traefik counters are per router). Both are ONE bucket for all hostnames.
+    era5Paths:
+      enabled: true
+      datasets:           # dataset ids whose /thredds/ncss/grid/files/<id>/ and /thredds/dodsC/files/<id>/ (also files/g/) requests are capped here
+        - d633000
+      limitPerIp: 1       # max concurrent ERA5 requests per client IP, per Traefik instance
+      limitGlobal: 10     # max concurrent ERA5 requests per Traefik instance, all hostnames and IPs together (x number of Traefik replicas in total, ~0.5-1 GB each)
+      priority: 66        # above heavyPaths (65), below the per-dataset block routers (68+) so a blocked dataset is still denied
     # Traefik only: concurrency caps on long file downloads (separate router, see ingress-fileserver.yaml). Downloads use little
     # CPU/heap but hold a Tomcat thread (64 per pod) until the client has the whole file, so this protects the thread pool.
     fileServerPaths:
