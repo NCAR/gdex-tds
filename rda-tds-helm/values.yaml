@@ -61,7 +61,7 @@ webapp:
       datasets:           # dataset ids whose /thredds/ncss/grid/files/<id>/ and /thredds/dodsC/files/<id>/ (also files/g/) requests are capped here
         - d633000
       limitPerIp: 1       # max concurrent ERA5 requests per client IP, per Traefik instance
-      limitGlobal: 10     # max concurrent ERA5 requests per Traefik instance, all hostnames and IPs together (x number of Traefik replicas in total, ~0.5-1 GB each)
+      limitGlobal: 3     # max concurrent ERA5 requests per Traefik instance, all hostnames and IPs together (x number of Traefik replicas in total, ~0.5-1 GB each)
       priority: 66        # above heavyPaths (65), below the per-dataset block routers (68+) so a blocked dataset is still denied
     # Traefik only: concurrency caps on long file downloads (separate router, see ingress-fileserver.yaml). Downloads use little
     # CPU/heap but hold a Tomcat thread (64 per pod) until the client has the whole file, so this protects the thread pool.
