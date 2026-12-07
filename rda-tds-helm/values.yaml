@@ -1,6 +1,6 @@
 replicaCount: 3
 revisionHistoryCount: 9
-restartedAt: "2026-11-23T07:24:02Z"
+restartedAt: "2026-11-30T18:22:51Z"
 
 backup:
   enabled: true
@@ -27,7 +27,7 @@ webapp:
     # Ingress class to use (e.g., nginx-external, traefik-external); keep consistent with controller
     className: traefik-external
   tds:
-    image: docker.io/potatofever/rda-tds:v5.7-sha-db8eea9
+    image: docker.io/potatofever/rda-tds:v5.11-sha-513a8e7
     port: 8080
     memory: 96G
     cpu: 8
@@ -122,7 +122,7 @@ webapp:
     ephemeralStorageLimit: 1Gi
   tdm:
     name: gdex-tdm
-    image: docker.io/potatofever/gdex-tdm:v5.7-sha-6ff3b1a
+    image: docker.io/potatofever/gdex-tdm:v5.11-sha-24500fb
     port: 8080
     memory: 6G
     cpu: 2
