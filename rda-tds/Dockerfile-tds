@@ -1,5 +1,12 @@
 #FROM unidata/thredds-docker:5.11
 FROM potatofever/thredds-docker-mirror:5.11
+# The base entrypoint runs `set -e` and then `chown -R` on logs/temp/work and on TOMCAT_ADDITIONAL_WRITABLE_DIRS (=content).
+# content/thredds/cache/* lives on a PVC shared by all replicas, and other pods create/delete ncss-grid*.nc files there while
+# this one starts. chown then reports "No such file or directory" and returns 1, so set -e kills the container before the JVM
+# starts (CrashLoopBackOff). chown still processes every other file; only the exit status is ignored. The grep fails the build
+# if the base image's entrypoint changes and the patch no longer applies.
+RUN sed -i -E 's#^([[:space:]]*chown -R "\$USER_ID:\$GROUP_ID" "[^"]+")[[:space:]]*$#\1 || true#' /entrypoint.sh \
+ && test "$(grep -c 'chown -R .* || true' /entrypoint.sh)" -eq 2
 RUN mkdir -p /etc/letsencrypt/live/rda-tds.ucar.edu/
 COPY ./conf/tomcat-users.xml /usr/local/tomcat/conf/tomcat-users.xml
 COPY ./conf/logging.properties /usr/local/tomcat/conf/logging.properties
