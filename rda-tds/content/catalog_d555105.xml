@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog name="Fire INventory from NCAR FINNv2.9.2" xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!--Top level dataset: Needed to set metadata for Files & Aggregations-->
+  <dataset name="Fire INventory from NCAR FINNv2.9.2">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+      <dataFormat>NetCDF</dataFormat>
+      <dataType>MODEL_SIMULATION</dataType>
+      <documentation type="Rights">Freely Available</documentation>
+      <documentation xlink:href="http://gdex.ucar.edu/datasets/d555105/" xlink:title="NCAR GDEX - Fire INventory from NCAR FINNv2.9.2(d555105)" />
+      <documentation type="summary">FINNv2.9.2 is an update of the Fire INventory from NCAR v2.5 emissions (DOI: 10.5065/XNPA-AF09).  The v2.9.2 emissions files are created with the FINNv2.9 framework, a pure-python code version of FINNv2.5, and updated fire emission factors.  FINN provides daily global fire emissions at high spatial resolution (~1 km). The FINN model uses satellite detection of active fires (thermal anomalies) and the land cover type to determine the emission estimates. The active fire detections are based on satellite observations from MODIS (for 2002-2025) and VIIRS (2012-2025).  The emission factors are based on the recommendations in the NEIVA database (Binte Shahid et al., Geosci. Model Development, NEIVAv1.0: Next-generation Emissions InVentory expansion of Akagi et al. (2011) version 1.0, 2024).</documentation>
+      <creator>
+        <name vocabulary="DIF">UCAR/NCAR/ACOM</name>
+        <contact url="none" />
+      </creator>
+      <authority>edu.ucar.gdex</authority>
+      <publisher>
+        <name vocabulary="DIF">NCAR/GDEX</name>
+        <contact url="http://gdex.ucar.edu/" email="datahelp@ucar.edu" />
+    </publisher>
+    </metadata>
+    <!--Files-->
+    <datasetScan name="d555105 Files" path="files/d555105" location="/data/rda/data/d555105/">
+      <metadata inherited="true">
+        <serviceName>all</serviceName>
+      </metadata>
+      <filter>
+        <exclude wildcard="*.html" />
+        <exclude wildcard="*.x" />
+        <exclude wildcard=".*" />
+        <exclude wildcard=".*/" />
+      </filter>
+    </datasetScan>
+  </dataset>
+</catalog>
