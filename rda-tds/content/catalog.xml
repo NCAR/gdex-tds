@@ -112,6 +112,7 @@
     <catalogRef xlink:href="catalog_d313006.xml" xlink:title="d313006 Whole Atmosphere Community Climate Model (WACCM) Model Output" />
     <catalogRef xlink:href="catalog_d313007.xml" xlink:title="d313007 CESM2.1 The Community Atmosphere Model with Chemistry (CAM-chem) Outputs as Boundary Conditions" />
     <catalogRef xlink:href="catalog_d313008.xml" xlink:title="d313008 CESM2.2 CAM-chem as Boundary Conditions" />
+    <catalogRef xlink:href="catalog_d313016.xml" xlink:title="d313016 CESM3 1 Degree Chemical Forecast Output" name="" />
     <catalogRef xlink:href="catalog_d314000.xml" xlink:title="d314000 Global Meteorological Forcing Dataset for Land Surface Modeling" name="" />
     <catalogRef xlink:href="catalog_d314001.xml" xlink:title="d314001 WATer and global CHange (WATCH) Forcing Data (WFD) - 20th Century" name="" />
     <catalogRef xlink:href="catalog_d314002.xml" xlink:title="d314002 The WFDEI Meteorological Forcing Data" name="" />

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog name="CESM3 1 Degree Chemical Forecast Output" xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!--Top level dataset: Needed to set metadata for Files & Aggregations-->
+  <dataset name="CESM3 1 Degree Chemical Forecast Output">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+      <dataFormat>NetCDF</dataFormat>
+      <dataType>GRID</dataType>
+      <documentation type="Rights">Freely Available</documentation>
+      <documentation xlink:href="http://gdex.ucar.edu/datasets/d313016/" xlink:title="NCAR GDEX - CESM3 1 Degree Chemical Forecast Output(d313016)" />
+      <documentation type="summary">
+The CESM Chemical Forecast System is a software suite for running automated CESM forecasts. These outputs contain 1 degree (ne30) 93 vertical level (Mid Top vertical level configuration from surface to about 80 km) chemical forecast analyses.  This configuration uses the T1S chemical mechanism for chemistry.  The forecasts are run daily and outputs contain 6 hourly output.  The outputs are used by the atmospheric science community as boundary conditions for regional forecasts and scientific research.  
+
+
+Additional Details:
+Outputs are converted to regularly gridded 1 degree files from ne30 spectral element files.  Forecasts are nudged in temperature and U/V winds with NASA GEOS-FP forecasts.  For anthropogenic emissions, the forecast uses CMIP7, and for biomass burning emissions, FINN V2.9.2 is used.  For photolysis, the Inline Photolysis Scheme TUVx is used.  
+</documentation>
+      <creator>
+        <name vocabulary="DIF">UCAR/NCAR/ACOM</name>
+        <contact url="none" />
+      </creator>
+      <authority>edu.ucar.gdex</authority>
+      <publisher>
+        <name vocabulary="DIF">NCAR/GDEX</name>
+        <contact url="http://gdex.ucar.edu/" email="datahelp@ucar.edu" />
+    </publisher>
+    </metadata>
+    <!--Files-->
+    <datasetScan name="d313016 Files" path="files/d313016" location="/data/rda/data/d313016/">
+      <metadata inherited="true">
+        <serviceName>all</serviceName>
+      </metadata>
+      <filter>
+        <exclude wildcard="*.html" />
+        <exclude wildcard="*.x" />
+        <exclude wildcard=".*" />
+        <exclude wildcard=".*/" />
+      </filter>
+    </datasetScan>
+  </dataset>
+</catalog>
