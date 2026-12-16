@@ -377,6 +377,7 @@
     <catalogRef xlink:href="catalog_d841006.xml" xlink:title="d841006 GridRad-Severe - Three-Dimensional Gridded NEXRAD WSR-88D Radar Data for Severe Events" name="" />
     <catalogRef xlink:href="catalog_d845002.xml" xlink:title="d845002 GATE Radar Reflectivity Data from the Canadian Ship Quadra" name="" />
     <catalogRef xlink:href="catalog_d850001.xml" xlink:title="d850001 Data to support OSDF example workflows" name="" />
+    <catalogRef xlink:href="catalog_d874746.xml" xlink:title="d874746 ARISE-SAI-1.5 downscaled" name="" />
     <catalogRef xlink:href="catalog_d898000.xml" xlink:title="d898000 Interpretable Deep Learning for Spatial Analysis of Severe Hailstorms: Storm and Analysis Data" name="" />
     <catalogRef xlink:href="catalog_d927358.xml" xlink:title="d927358 MERRA2 Monthly Mean Single-Level Diagnostics" name="" />
     <catalogRef xlink:href="catalog_d947640.xml" xlink:title="d947640 Long-Term Validation of NSF NCAR TIEGCM 3.0 Over a Full Solar Cycle" name="" />
