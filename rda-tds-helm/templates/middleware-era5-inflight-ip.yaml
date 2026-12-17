@@ -1,0 +1,16 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.era5Paths.enabled }}
+# Per-client-IP concurrency cap for ERA5 NCSS/OPeNDAP (see ingressroute-era5.yaml). Counted per Traefik instance.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.webapp.name }}-era5-inflight-ip
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  inFlightReq:
+    amount: {{ .Values.webapp.tds.era5Paths.limitPerIp }}
+    sourceCriterion:
+      ipStrategy:
+        depth: 0
+{{- end }}

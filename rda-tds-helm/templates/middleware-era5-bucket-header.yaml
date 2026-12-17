@@ -1,0 +1,16 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.era5Paths.enabled }}
+# Stamps every ERA5 request with a constant header so era5-inflight-global can key ONE shared in-flight counter on it
+# (requestHost would give one bucket per hostname = 3x the cap). The header is SET (overwritten), so a client cannot choose
+# its own bucket. Must come BEFORE era5-inflight-global in the route's middleware list (see ingressroute-era5.yaml).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.webapp.name }}-era5-bucket
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  headers:
+    customRequestHeaders:
+      X-Inflight-Bucket: "era5"
+{{- end }}

@@ -1,0 +1,17 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.era5Paths.enabled }}
+# Total concurrency cap for ERA5 NCSS/OPeNDAP (see ingressroute-era5.yaml), regardless of client IP or hostname. Protects
+# against many-IP clients that each stay within the per-IP cap. Counted per Traefik instance, so the effective cap is this
+# value x number of Traefik replicas. Exceeding it returns 429 before the request reaches Tomcat.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.webapp.name }}-era5-inflight-global
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  inFlightReq:
+    amount: {{ .Values.webapp.tds.era5Paths.limitGlobal }}
+    sourceCriterion:
+      requestHeaderName: X-Inflight-Bucket
+{{- end }}

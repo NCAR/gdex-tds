@@ -153,6 +153,13 @@ spec:
             value: {{ .Values.webapp.tdm.env.TDS_HOST | quote }}
           - name: TDS_CONTENT_ROOT_PATH
             value: {{ .Values.webapp.tdm.env.TDS_CONTENT_ROOT_PATH | quote }}
+          # TDM 5.10+ authenticates to the TDS as Tomcat user "tdm" (role tdsTrigger, see conf/tomcat-users.xml);
+          # tdm.sh exits with "TDM_PW must be set" if this is missing.
+          - name: TDM_PW
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.webapp.tdm.credentialsSecret }}
+                key: TDM_PW
         volumeMounts:
         - mountPath: {{ .Values.webapp.tdsPersist.fs.mountPath }} #/data/TDSIndexFiles/data/rda/data
           name: {{ .Values.webapp.tdsPersist.fs.name }}

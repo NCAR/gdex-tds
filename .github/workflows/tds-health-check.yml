@@ -46,15 +46,28 @@ jobs:
         if [[ "${{ github.event.inputs.force_unhealthy }}" == "true" ]]; then
           echo "status=unhealthy" >> $GITHUB_OUTPUT
           echo "Force unhealthy mode enabled - skipping curl check"
-        elif curl -v --fail-with-body --connect-timeout 30 --max-time 60 --retry 3 --retry-delay 60 https://tds.gdex.ucar.edu/thredds > $CURL_OUTPUT 2>&1; then
+        elif curl -v --fail-with-body --connect-timeout 30 --max-time 60 --retry 3 --retry-all-errors --retry-delay 60 https://tds.gdex.ucar.edu/thredds > $CURL_OUTPUT 2>&1; then
           echo "status=healthy" >> $GITHUB_OUTPUT
           echo "TDS is healthy at $(TZ=America/Denver date)"
         else
-          echo "status=unhealthy" >> $GITHUB_OUTPUT
-          echo "TDS is unhealthy at $(TZ=America/Denver date)"
-          echo "---- CURL ERROR OUTPUT ----"
+          CURL_EXIT=$?
+          echo "---- CURL ERROR OUTPUT (exit code $CURL_EXIT) ----"
           cat $CURL_OUTPUT
           echo "--------------------------"
+          case "$CURL_EXIT" in
+            35|51|58|59|60|77|82|83|90|91)
+              # TLS / certificate problem (e.g. 60 = "unable to get local issuer certificate"). Restarting the pods
+              # cannot fix this: the pods serve plain HTTP and Traefik terminates TLS. Do NOT restart prod; fail the
+              # run (GitHub notifies on failure) so someone checks the certificate / Traefik instead.
+              echo "status=tls-error" >> $GITHUB_OUTPUT
+              echo "::error::TLS/certificate error (curl exit $CURL_EXIT) at $(TZ=America/Denver date). Not restarting TDS."
+              exit 1
+              ;;
+            *)
+              echo "status=unhealthy" >> $GITHUB_OUTPUT
+              echo "TDS is unhealthy at $(TZ=America/Denver date)"
+              ;;
+          esac
         fi
 
     - name: Set Timestamp

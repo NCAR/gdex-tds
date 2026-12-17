@@ -105,12 +105,14 @@
     <catalogRef xlink:href="catalog_d300000.xml" xlink:title="d300000 NCAR MMM 10-member, 3 km, experimental real-time ensemble prediction system" />
     <catalogRef xlink:href="catalog_d312006.xml" xlink:title="d312006 Land cover data for MEGAN model" name="" />
     <catalogRef xlink:href="catalog_d312009.xml" xlink:title="d312009 Fire Inventory from NCAR version 2 Fire Emission" />
+    <catalogRef xlink:href="catalog_d312010.xml" xlink:title="d312010 FINNv2.7 Fire Emissions for ASIA-AQ" name="" />
     <catalogRef xlink:href="catalog_d313000.xml" xlink:title="d313000 GEOS5 Global Atmosphere Forcing Data" />
     <catalogRef xlink:href="catalog_d313002.xml" xlink:title="d313002 MERRA2 Global Forcing data for CESM2 Applications" />
     <catalogRef xlink:href="catalog_d313003.xml" xlink:title="d313003 MERRA2 Global Atmosphere Forcing Data" />
     <catalogRef xlink:href="catalog_d313006.xml" xlink:title="d313006 Whole Atmosphere Community Climate Model (WACCM) Model Output" />
     <catalogRef xlink:href="catalog_d313007.xml" xlink:title="d313007 CESM2.1 The Community Atmosphere Model with Chemistry (CAM-chem) Outputs as Boundary Conditions" />
     <catalogRef xlink:href="catalog_d313008.xml" xlink:title="d313008 CESM2.2 CAM-chem as Boundary Conditions" />
+    <catalogRef xlink:href="catalog_d313016.xml" xlink:title="d313016 CESM3 1 Degree Chemical Forecast Output" name="" />
     <catalogRef xlink:href="catalog_d314000.xml" xlink:title="d314000 Global Meteorological Forcing Dataset for Land Surface Modeling" name="" />
     <catalogRef xlink:href="catalog_d314001.xml" xlink:title="d314001 WATer and global CHange (WATCH) Forcing Data (WFD) - 20th Century" name="" />
     <catalogRef xlink:href="catalog_d314002.xml" xlink:title="d314002 The WFDEI Meteorological Forcing Data" name="" />
@@ -156,6 +158,7 @@
     <catalogRef xlink:href="catalog_d548003.xml" xlink:title="d548003 International Comprehensive Ocean-Atmosphere Data Set (ICOADS) Release 3.0.2-Daily" name="" />
     <catalogRef xlink:href="catalog_d551000.xml" xlink:title="d551000 Dai and Trenberth Global River Flow and Continental Discharge Dataset" name="" />
     <catalogRef xlink:href="catalog_d555100.xml" xlink:title="d555100 SUMMA-LENS: Large ensemble 21st century hydrology across the Western United States" name="" />
+    <catalogRef xlink:href="catalog_d555105.xml" xlink:title="d555105 Fire INventory from NCAR FINNv2.9.2" name="" />
     <catalogRef xlink:href="catalog_d559000.xml" xlink:title="d559000 Four-kilometer long-term regional hydroclimate reanalysis over the conterminous United States (CONUS)" />
     <catalogRef xlink:href="catalog_d559001.xml" xlink:title="d559001 Four-kilometer long-term regional hydroclimate WRF simulation data perturbed with pseudo-global warming (PGW) conditions over the conterminous United States (CONUS404 PGW)" name="" />
     <catalogRef xlink:href="catalog_d569728.xml" xlink:title="d569728 Global Observationally-Based Land-Atmosphere Coupling Metrics (GOLAM)" name="" />
@@ -345,9 +348,12 @@
     <catalogRef xlink:href="catalog_d651091.xml" xlink:title="d651091 paleoWeather: CESM-HR simulations with water isotopes for the Last Glacial Maximum" name="" />
     <catalogRef xlink:href="catalog_d651092.xml" xlink:title="d651092 iCESM1.3-HR Resolution Hierarchy for Preindustrial, Eocene, and 4xCO2 Climates" name="" />
     <catalogRef xlink:href="catalog_d651093.xml" xlink:title="d651093 Stomatal Slope Perturbation Simulations in CESM2" name="" />
+    <catalogRef xlink:href="catalog_d651094.xml" xlink:title="d651094 Model insights into the ice-ocean exchange and variability of microplastics in the Arctic Ocean" name="" />
     <catalogRef xlink:href="catalog_d652000.xml" xlink:title="d652000 PERSIANN-CCS Hourly Accumulated Precipitation" name="" />
     <catalogRef xlink:href="catalog_d653000.xml" xlink:title="d653000 Hourly Gridded Accumulations of Geostationary Lightning Mapper (GLM) Flash Counts on the NCEP G211 Grid (2018–2026)" name="" />
     <catalogRef xlink:href="catalog_d654000.xml" xlink:title="d654000 WACCM-X 1 Degree Output 2000-Present" name="" />
+    <catalogRef xlink:href="catalog_d654001.xml" xlink:title="d654001 WACCM-X SD 2 Degrees Output 2000-Present" name="" />
+    <catalogRef xlink:href="catalog_d654002.xml" xlink:title="d654002 WACCM-X SD 1 Degree Output 2000-Present" name="" />
     <catalogRef xlink:href="catalog_d682000.xml" xlink:title="d682000 Regional Anomalies of MOPITT Satellite-measured Carbon Monoxide" />
     <catalogRef xlink:href="catalog_d682003.xml" xlink:title="d682003 Hemispheric and regional monthly average carbon monoxide from satellite instruments" name="Hemispheric and regional monthly average carbon monoxide from satellite instruments" />
     <catalogRef xlink:href="catalog_d682806.xml" xlink:title="d682806 Daymet Daily Gridded Surface Weather and Climate Variables" name="" />
@@ -371,6 +377,7 @@
     <catalogRef xlink:href="catalog_d841006.xml" xlink:title="d841006 GridRad-Severe - Three-Dimensional Gridded NEXRAD WSR-88D Radar Data for Severe Events" name="" />
     <catalogRef xlink:href="catalog_d845002.xml" xlink:title="d845002 GATE Radar Reflectivity Data from the Canadian Ship Quadra" name="" />
     <catalogRef xlink:href="catalog_d850001.xml" xlink:title="d850001 Data to support OSDF example workflows" name="" />
+    <catalogRef xlink:href="catalog_d874746.xml" xlink:title="d874746 ARISE-SAI-1.5 downscaled" name="" />
     <catalogRef xlink:href="catalog_d898000.xml" xlink:title="d898000 Interpretable Deep Learning for Spatial Analysis of Severe Hailstorms: Storm and Analysis Data" name="" />
     <catalogRef xlink:href="catalog_d927358.xml" xlink:title="d927358 MERRA2 Monthly Mean Single-Level Diagnostics" name="" />
     <catalogRef xlink:href="catalog_d947640.xml" xlink:title="d947640 Long-Term Validation of NSF NCAR TIEGCM 3.0 Over a Full Solar Cycle" name="" />

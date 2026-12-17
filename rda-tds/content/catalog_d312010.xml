@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog name="FINNv2.7 Fire Emissions for ASIA-AQ" xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!--Top level dataset: Needed to set metadata for Files & Aggregations-->
+  <dataset name="FINNv2.7 Fire Emissions for ASIA-AQ">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+      <dataFormat>NetCDF</dataFormat>
+      <dataType>GRID</dataType>
+      <documentation type="Rights">Freely Available</documentation>
+      <documentation xlink:href="http://gdex.ucar.edu/datasets/d312010/" xlink:title="NCAR GDEX - FINNv2.7 Fire Emissions for ASIA-AQ(d312010)" />
+      <documentation type="summary"> The Fire INventory from NCAR version 2.7 (FINNv2.7) and its hourly extension (FINNv2.7-Hourly) were developed for Southeast Asia (65&amp;deg;-130&amp;deg;E, 10&amp;degS;-40&amp;deg;N) for February-March 2024 to support multi-model comparisons and evaluation during the International ASIA-AQ field experiment. FINNv2.7 incorporates fire detections from Himawari-9 and multiple VIIRS satellites to improve burned-area and daily fire emission estimates; FINNv2.7-Hourly uses diurnal fire radiative power (FRP) profiles, derived from Himawari-9, to distribute daily emissions into hourly estimates. FINNv2.7 was only created for SE Asia, and an intermediate version (v2.6) was created, based on the v2.5 burned area estimates, with the updated emission factors used in v2.7. V2.7 and v2.7-Hourly inventories are provided here as global datasets, with the FINNv2.6 emissions included outside SE Asia.</documentation>
+      <creator>
+        <name vocabulary="DIF">UCAR/NCAR/ACOM</name>
+        <contact url="none" />
+      </creator>
+      <creator>
+        <name vocabulary="DIF">UC-LA/ATMOS/ESM</name>
+        <contact url="none" />
+      </creator>
+      <authority>edu.ucar.gdex</authority>
+      <publisher>
+        <name vocabulary="DIF">NCAR/GDEX</name>
+        <contact url="http://gdex.ucar.edu/" email="datahelp@ucar.edu" />
+    </publisher>
+    </metadata>
+    <!--Files-->
+    <datasetScan name="d312010 Files" path="files/d312010" location="/data/rda/data/d312010/">
+      <metadata inherited="true">
+        <serviceName>all</serviceName>
+      </metadata>
+      <filter>
+        <exclude wildcard="*.html" />
+        <exclude wildcard="*.x" />
+        <exclude wildcard=".*" />
+        <exclude wildcard=".*/" />
+      </filter>
+      <addDatasetSize />
+    </datasetScan>
+  </dataset>
+</catalog>

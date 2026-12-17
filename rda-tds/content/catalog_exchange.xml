@@ -30,7 +30,7 @@
       </filter>
     </datasetScan>
     <!--RAF-Socrates-2018-->
-    <datasetScan name="RAF-Socrates-2018" path="files/exchange/RAF-Socrates-2018" location="/data/rda/data/exchange/RAF-Socrates-2018/">
+    <!-- <datasetScan name="RAF-Socrates-2018" path="files/exchange/RAF-Socrates-2018" location="/data/rda/data/exchange/RAF-Socrates-2018/">
       <metadata inherited="true">
         <serviceName>all</serviceName>
         <dataFormat>NetCDF</dataFormat>
@@ -42,7 +42,7 @@
         <exclude wildcard=".*" />
         <exclude wildcard=".*/" />
       </filter>
-    </datasetScan>
+    </datasetScan> -->
 
   </dataset>
 </catalog>

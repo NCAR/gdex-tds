@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog name="ARISE-SAI-1.5 downscaled" xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!--Top level dataset: Needed to set metadata for Files & Aggregations-->
+  <dataset name="ARISE-SAI-1.5 downscaled">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+      <dataFormat>NetCDF</dataFormat>
+      <dataType>GRID</dataType>
+      <documentation type="Rights">Freely Available</documentation>
+      <documentation xlink:href="http://gdex.ucar.edu/datasets/d874746/" xlink:title="NCAR GDEX - ARISE-SAI-1.5 downscaled(d874746)" />
+      <documentation type="summary">ARISE-SAI-1.5 downscaled is a bias-adjusted and statistically downscaled dataset from the Assessing Responses and Impacts of Solar climate intervention on the Earth system with stratospheric aerosol injection simulations (ARISE-SAI-1.5). It includes two downscaled simulations run with CESM2 (WACCM6): ARISE-SAI-1.5, which deploys stratospheric aerosol injection to maintain global mean surface air temperature near 1.5C above pre-industrial values, and SSP2-4.5, which are the control simulations for ARISE-SAI-1.5. Data have been downscaled from the original ~1deg resolution to 0.25deg resolution.</documentation>
+      <creator>
+        <name vocabulary="DIF">COLOSTATE/ATMOS</name>
+        <contact url="none" />
+      </creator>
+      <authority>edu.ucar.gdex</authority>
+      <publisher>
+        <name vocabulary="DIF">NCAR/GDEX</name>
+        <contact url="http://gdex.ucar.edu/" email="datahelp@ucar.edu" />
+    </publisher>
+    </metadata>
+    <!--Files-->
+    <datasetScan name="d874746 Files" path="files/d874746" location="/data/rda/data/d874746/">
+      <metadata inherited="true">
+        <serviceName>all</serviceName>
+      </metadata>
+      <filter>
+        <exclude wildcard="*.html" />
+        <exclude wildcard="*.x" />
+        <exclude wildcard=".*" />
+        <exclude wildcard=".*/" />
+      </filter>
+    </datasetScan>
+  </dataset>
+</catalog>

@@ -1,0 +1,58 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.era5Paths.enabled }}
+# Router for NCSS + OPeNDAP on ERA5 (dataset ids in era5Paths.datasets). ERA5 pressure-level files store one whole-globe
+# block per hour (37 levels x 721 x 1440 floats = 146 MB), so even a small lat/lon box makes Tomcat decompress several of
+# them (~0.5 GB+ of heap per request). Heap dump of the 2026-12-04 15:11 OOM: 30 of 48 in-flight requests were ERA5 pressure-level
+# NCSS/OPeNDAP, from 21 different client IPs (many AWS addresses), each IP within its own per-IP cap. A global cap of its own
+# bounds the total.
+#
+# This router is MORE SPECIFIC than the heavy router (ingressroute-heavy.yaml), so ERA5 requests are matched here and are NOT
+# counted by the heavy caps (Traefik gives every router its own copy of each middleware, counters are not shared between
+# routers). So the total of heavy work is (heavyPaths.limitGlobal for everything else) + (era5Paths.limitGlobal), per Traefik
+# instance. Lower both together to shrink the total.
+#
+# One rule matching every host and path = ONE router = one shared counter per Traefik instance (see ingressroute-heavy.yaml
+# for why this must not be split into several routes/rules). The global counter is keyed on a constant header (era5-bucket)
+# so all hostnames and client IPs share one bucket instead of one per hostname.
+# Priority is pinned (era5Paths.priority): above heavy (65), below the per-dataset block routers (ingress-data-block.yaml 68+).
+# The legacy /thredds/<svc>/files/g/<dsid>/ URLs are matched too (the path prefix is checked before g-rewrite runs).
+# Exceeding a cap returns 429 to the client.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ .Values.webapp.name }}-era5
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      priority: {{ .Values.webapp.tds.era5Paths.priority }}
+      {{- $hosts := list }}
+      {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+      {{- $hosts = append $hosts (printf "Host(`%s`)" $fqdn) }}
+      {{- end }}
+      {{- $paths := list }}
+      {{- range $ds := .Values.webapp.tds.era5Paths.datasets }}
+      {{- range $svc := list "ncss/grid" "dodsC" }}
+      {{- range $pre := list "files" "files/g" }}
+      {{- $paths = append $paths (printf "PathPrefix(`/thredds/%s/%s/%s/`)" $svc $pre $ds) }}
+      {{- end }}
+      {{- end }}
+      {{- end }}
+      match: ({{ join " || " $hosts }}) && ({{ join " || " $paths }})
+      middlewares:
+        - name: {{ .Values.webapp.name }}-g-rewrite
+        - name: {{ .Values.webapp.name }}-ratelimit
+        - name: {{ .Values.webapp.name }}-inflightreq
+        - name: {{ .Values.webapp.name }}-era5-inflight-ip
+        - name: {{ .Values.webapp.name }}-era5-bucket
+        - name: {{ .Values.webapp.name }}-era5-inflight-global
+      services:
+        - name: {{ .Values.webapp.name }}
+          port: {{ .Values.webapp.tds.port }}
+          serversTransport: {{ .Values.webapp.name }}-transport
+  tls:
+    secretName: {{ .Values.webapp.tls.secretName }}
+{{- end }}
