@@ -45,9 +45,14 @@ jobs:
 
       - name: Set image tags
         id: tags
+        # Same format as the prod images (v<version>-sha-<sha>), with "-dev" added: v5.12-dev-sha-abc1234.
+        # The version is read from the Dockerfile's FROM line, exactly like the prod workflows do.
         run: |
           short=$(git rev-parse --short=7 HEAD)
-          echo "tag=sha-${short}" >> "$GITHUB_OUTPUT"
+          tds_version=$(grep '^FROM' rda-tds/Dockerfile-tds | sed 's/.*://')
+          tdm_version=$(grep '^FROM' rda-tds/Dockerfile-tdm | sed 's/.*://')
+          echo "tds_tag=v${tds_version}-dev-sha-${short}" >> "$GITHUB_OUTPUT"
+          echo "tdm_tag=v${tdm_version}-dev-sha-${short}" >> "$GITHUB_OUTPUT"
 
       # Unidata prunes old tags, so keep our own copy of the base image (same as the prod workflows).
       - name: Mirror upstream base images
@@ -73,7 +78,7 @@ jobs:
           context: rda-tds
           file: rda-tds/Dockerfile-tds
           push: true
-          tags: potatofever/rda-tds:${{ steps.tags.outputs.tag }}
+          tags: potatofever/rda-tds:${{ steps.tags.outputs.tds_tag }}
 
       - name: Build and push TDM image
         if: ${{ github.event_name == 'push' || inputs.build_tdm }}
@@ -82,14 +87,14 @@ jobs:
           context: rda-tds
           file: rda-tds/Dockerfile-tdm
           push: true
-          tags: potatofever/gdex-tdm:${{ steps.tags.outputs.tag }}
+          tags: potatofever/gdex-tdm:${{ steps.tags.outputs.tdm_tag }}
 
       - name: Update dev helm values
         run: |
           f=rda-tds-dev-helm/values.yaml
-          sed -i -E "s#(potatofever/rda-tds):.*#\1:${{ steps.tags.outputs.tag }}#" "$f"
+          sed -i -E "s#(potatofever/rda-tds):.*#\1:${{ steps.tags.outputs.tds_tag }}#" "$f"
           if [ "${{ github.event_name == 'push' || inputs.build_tdm }}" = "true" ]; then
-            sed -i -E "s#(potatofever/gdex-tdm):.*#\1:${{ steps.tags.outputs.tag }}#" "$f"
+            sed -i -E "s#(potatofever/gdex-tdm):.*#\1:${{ steps.tags.outputs.tdm_tag }}#" "$f"
           fi
           git diff -- "$f"
 
@@ -104,7 +109,7 @@ jobs:
             exit 0
           fi
           git add rda-tds-dev-helm/values.yaml
-          git commit -m "Update dev image tags to ${{ steps.tags.outputs.tag }}"
+          git commit -m "Update dev image tags to ${{ steps.tags.outputs.tds_tag }}"
           # if you pushed again while this ran, rebase our one commit on top
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:${BRANCH}"
