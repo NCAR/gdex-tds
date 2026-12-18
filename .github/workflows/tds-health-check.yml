@@ -1,9 +1,10 @@
 name: TDS Health Check
 
 on:
-  schedule:
-    # Run every 1 hour
-    - cron: '10 */1 * * *'
+  # Temporarily disabled scheduled run; re-enable by uncommenting.
+  # schedule:
+  #   # Run every 1 hour
+  #   - cron: '10 */1 * * *'
   workflow_dispatch:
     inputs:
       force_unhealthy:
