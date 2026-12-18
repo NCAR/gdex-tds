@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog name="Near Real-Time FINN 2.9.2 Emissions" xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!--Top level dataset: Needed to set metadata for Files & Aggregations-->
+  <dataset name="Near Real-Time FINN 2.9.2 Emissions">
+    <metadata inherited="true">
+      <serviceName>all</serviceName>
+      <dataFormat>NetCDF</dataFormat>
+      <dataType>MODEL_SIMULATION</dataType>
+      <documentation type="Rights">Freely Available</documentation>
+      <documentation xlink:href="http://gdex.ucar.edu/datasets/d555106/" xlink:title="NCAR GDEX - Near Real-Time FINN 2.9.2 Emissions(d555106)" />
+      <documentation type="summary">FINNv2.9.2 Near-Real-Time Fire Emissions are calculated each day based on Rapid Response fire detections. These emissions use the same algorithm as for the archived dataset (Fire INventory from NCAR FINNv2.9.2), but are more uncertain due to possible errors in the fire detections used. These emissions will be superseded by emissions created with archived fire detections.
+The netCDF files of global emissions for each day are usually less than 15MB each. Each file contains emissions of about 75 compounds.</documentation>
+      <creator>
+        <name vocabulary="DIF">UCAR/NCAR/ACOM</name>
+        <contact url="none" />
+      </creator>
+      <authority>edu.ucar.gdex</authority>
+      <publisher>
+        <name vocabulary="DIF">NCAR/GDEX</name>
+        <contact url="http://gdex.ucar.edu/" email="datahelp@ucar.edu" />
+    </publisher>
+    </metadata>
+    <!--Files-->
+    <datasetScan name="d555106 Files" path="files/d555106" location="/data/rda/data/d555106/">
+      <metadata inherited="true">
+        <serviceName>all</serviceName>
+      </metadata>
+      <filter>
+        <exclude wildcard="*.html" />
+        <exclude wildcard="*.x" />
+        <exclude wildcard=".*" />
+        <exclude wildcard=".*/" />
+      </filter>
+    </datasetScan>
+  </dataset>
+</catalog>
