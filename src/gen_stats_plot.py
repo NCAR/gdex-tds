@@ -31,7 +31,9 @@ def load_tds_usage_data(s3_path: str) -> pd.DataFrame:
 
     Column names:
     date,total_requests,failed_requests,bytes_sent,bytes_success,
-    subset_requests,opendap_requests,fileserver_requests,other_requests
+    subset_requests,opendap_requests,fileserver_requests,other_requests,
+    catalog_requests,wms_requests,wcs_requests,iso_requests,ncml_requests,
+    uddc_requests,cdmremote_requests,dap4_requests,httpserver_requests
 
     Parameters
     ----------
@@ -82,7 +84,25 @@ def load_all_datasets() -> dict[str, pd.DataFrame]:
     return datasets
 
 
-TRACES_PER_DATASET = 8  # 2 request lines + 2 byte lines + 4 request-type bars
+# (column, legend name, color) for each service in the request-type breakdown.
+# "other_requests" is only the residual matching no known service (and, for old
+# rows written before the full breakdown existed, all non-OPeNDAP/File/NCSS traffic).
+SERVICE_BARS = [
+    ("opendap_requests", "OPeNDAP", "#000000"),
+    ("fileserver_requests", "File Server", "#233D4D"),
+    ("subset_requests", "Subset (NCSS)", "#60605E"),
+    ("catalog_requests", "Catalog", "#215E61"),
+    ("wms_requests", "WMS", "#FF9E20"),
+    ("wcs_requests", "WCS", "#BE1A1A"),
+    ("iso_requests", "ISO", "#8C6BB1"),
+    ("ncml_requests", "NcML", "#2E86AB"),
+    ("uddc_requests", "UDDC", "#7FB069"),
+    ("cdmremote_requests", "CdmRemote", "#A0522D"),
+    ("dap4_requests", "DAP4", "#D4A5A5"),
+    ("httpserver_requests", "HTTPServer", "#6C757D"),
+    ("other_requests", "Other / unclassified", "#FE7F2D"),
+]
+TRACES_PER_DATASET = 4 + len(SERVICE_BARS)  # 2 request lines + 2 byte lines + request-type bars
 
 
 def add_dataset_traces(fig, df: pd.DataFrame, visible: bool):
@@ -163,51 +183,21 @@ def add_dataset_traces(fig, df: pd.DataFrame, visible: bool):
     )
 
     # service usage breakdown
-    fig.add_trace(
-        go.Bar(
-            x=df["date"],
-            y=df["opendap_requests"],
-            name="OPeNDAP",
-            marker_color="#000000",
-            legendgroup="request_types",
-            visible=visible,
-        ),
-        row=3, col=1
-    )
-    fig.add_trace(
-        go.Bar(
-            x=df["date"],
-            y=df["fileserver_requests"],
-            name="File Server",
-            marker_color="#233D4D",
-            legendgroup="request_types",
-            visible=visible,
-        ),
-        row=3, col=1
-    )
-    fig.add_trace(
-        go.Bar(
-            x=df["date"],
-            y=df["other_requests"],
-            name="Other",
-            marker_color="#FE7F2D",
-            legendgroup="request_types",
-            visible=visible,
-        ),
-        row=3, col=1
-    )
-    fig.add_trace(
-        go.Bar(
-            x=df["date"],
-            y=df["subset_requests"],
-            name="Subset (NCSS)",
-            marker_color="#60605E",
-            legendgroup="request_types",
-            legendgrouptitle_text="Request Types",
-            visible=visible,
-        ),
-        row=3, col=1
-    )
+    for i, (col, name, color) in enumerate(SERVICE_BARS):
+        if col not in df.columns:
+            df = df.assign(**{col: 0})
+        fig.add_trace(
+            go.Bar(
+                x=df["date"],
+                y=df[col],
+                name=name,
+                marker_color=color,
+                legendgroup="request_types",
+                legendgrouptitle_text="Request Types" if i == 0 else None,
+                visible=visible,
+            ),
+            row=3, col=1
+        )
 
 
 def create_stats_figure(datasets: dict[str, pd.DataFrame]):
