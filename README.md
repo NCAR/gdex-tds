@@ -174,13 +174,14 @@ Tolerates permission-denied errors (TDS caches), broken symlinks, and race-condi
             └─ delete access logs older than 300 days
 
 04:00 AM  log-stats-cronjob (k8s CronJob)
-            └─ log_stats.py: parse access logs → append to access_log_stats.txt
+            └─ log_stats.py: parse completed days' access logs (skips the current day) → merge into access_log_stats.txt
+               (per-service breakdown; old-format rows are rebuilt from logs still on disk)
 
 06:00 AM  gdex-tds-add-control.sh (PBS, Casper)
             └─ add_control_tds.py (Prefect)
                  └─ parse today's log → createCTL.py → dsrqst -sc → verify URL reachable
 
-07:00 AM  gen_stats_plot.py
+07:00 AM  gen_stats_plot.py (crontab on Casper)
             └─ read access_log_stats.txt from Boreas S3 → publish tds_usage_stats.html
                  (see TDS Usage Stats Dashboard below)
 
@@ -197,7 +198,7 @@ Tuesday   02:00 AM  tdm-cache-clean-cronjob (k8s CronJob)
 
 ## TDS Usage Stats Dashboard
 
-Daily at **7:00 AM**, `src/gen_stats_plot.py` reads `access_log_stats.txt` from `s3://gdex/tds-tomcat-logs/` on Boreas (written by [`log-stats-cronjob`](#log-stats-cronjobyaml), uploaded by the nightly [`pv-s3-backup`](#pv-s3-backupyaml)) and generates an interactive Plotly usage chart.
+Daily at **7:00 AM**, `src/gen_stats_plot.py` — scheduled by a **crontab entry on Casper** (not a k8s CronJob; Casper has the `/gdex` mount and the `tdsbackup` S3 profile it needs) — reads `access_log_stats.txt` from `s3://gdex/tds-tomcat-logs/` on Boreas (written by [`log-stats-cronjob`](#log-stats-cronjobyaml), uploaded by the nightly [`pv-s3-backup`](#pv-s3-backupyaml)) and generates an interactive Plotly usage chart.
 
 The generated chart is published to the `tds` special project folder on Boreas:
 

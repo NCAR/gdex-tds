@@ -7,6 +7,14 @@ Steps:
     - the python script generating the statistics and backed up 
       are located inside the rda-tds-helm/scripts/log_stats.py file.
 2. Plot the data using plotly and save it as an interactive HTML file.
+
+Scheduling:
+- Run daily at 7:00 AM from a crontab entry on Casper (not a k8s CronJob).
+  Casper provides the /gdex mount and the "tdsbackup" S3 profile used below.
+- The 7 AM run reads the stats files uploaded to Boreas by the nightly 12:30 AM
+  pv-s3-backup, so the plot lags the 4 AM log_stats.py k8s CronJob by about a day.
+- The HTML is copied (via ``sudo -u gdexdata``) to
+  /gdex/data/special_projects/tds/ for public serving.
 """
 import os
 import sys
