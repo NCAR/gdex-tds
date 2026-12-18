@@ -1,7 +1,8 @@
 """
 This is the script will
 1. summarized the daily TDS usage statistics from the Tomcat access logs.
-2. check the existing CSV file and only process the missing dates.
+2. check the existing CSV file and only process the missing, completed dates
+   (the current date is skipped because its log is still being written).
 3. append the new statistics to the existing CSV file.
 4. The script will read the Tomcat access logs from the /usr/local/tomcat/logs.
 5. The script will be run as a cron job to update the statistics daily.
@@ -28,7 +29,7 @@ to only the requests whose path contains that dataset id as a path segment
 
 """
 
-import re, os, glob, sys
+import re, os, glob, sys, datetime
 
 
 
@@ -192,6 +193,13 @@ if __name__ == "__main__":
         m = date_from_filename.search(os.path.basename(log_file))
         if m:
             logs_by_date.setdefault(m.group(1), []).append(log_file)
+
+    # skip the current date: its log is still being written, so a row now would be
+    # a partial day that never gets corrected (the date would count as done)
+    today = datetime.date.today().isoformat()
+    if today in logs_by_date:
+        print(f"Skipping {today}: log is still in progress")
+        del logs_by_date[today]
 
     # output file to generate -> dataset id to filter by (None means overall, no filter)
     outputs = {OUTPUT_FILE: None}
