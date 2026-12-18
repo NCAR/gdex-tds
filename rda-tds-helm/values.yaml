@@ -1,6 +1,6 @@
 replicaCount: 3
 revisionHistoryCount: 9
-restartedAt: "2026-12-18T16:17:48Z"
+restartedAt: "2026-12-18T16:24:15Z"
 
 backup:
   enabled: true
