@@ -159,6 +159,7 @@
     <catalogRef xlink:href="catalog_d551000.xml" xlink:title="d551000 Dai and Trenberth Global River Flow and Continental Discharge Dataset" name="" />
     <catalogRef xlink:href="catalog_d555100.xml" xlink:title="d555100 SUMMA-LENS: Large ensemble 21st century hydrology across the Western United States" name="" />
     <catalogRef xlink:href="catalog_d555105.xml" xlink:title="d555105 Fire INventory from NCAR FINNv2.9.2" name="" />
+    <catalogRef xlink:href="catalog_d555106.xml" xlink:title="d555106 Near Real-Time FINN 2.9.2 Emissions" name="" />
     <catalogRef xlink:href="catalog_d559000.xml" xlink:title="d559000 Four-kilometer long-term regional hydroclimate reanalysis over the conterminous United States (CONUS)" />
     <catalogRef xlink:href="catalog_d559001.xml" xlink:title="d559001 Four-kilometer long-term regional hydroclimate WRF simulation data perturbed with pseudo-global warming (PGW) conditions over the conterminous United States (CONUS404 PGW)" name="" />
     <catalogRef xlink:href="catalog_d569728.xml" xlink:title="d569728 Global Observationally-Based Land-Atmosphere Coupling Metrics (GOLAM)" name="" />
@@ -349,6 +350,7 @@
     <catalogRef xlink:href="catalog_d651092.xml" xlink:title="d651092 iCESM1.3-HR Resolution Hierarchy for Preindustrial, Eocene, and 4xCO2 Climates" name="" />
     <catalogRef xlink:href="catalog_d651093.xml" xlink:title="d651093 Stomatal Slope Perturbation Simulations in CESM2" name="" />
     <catalogRef xlink:href="catalog_d651094.xml" xlink:title="d651094 Model insights into the ice-ocean exchange and variability of microplastics in the Arctic Ocean" name="" />
+    <catalogRef xlink:href="catalog_d651096.xml" xlink:title="d651096 E3SMv2.1 SMYLE" name="" />
     <catalogRef xlink:href="catalog_d652000.xml" xlink:title="d652000 PERSIANN-CCS Hourly Accumulated Precipitation" name="" />
     <catalogRef xlink:href="catalog_d653000.xml" xlink:title="d653000 Hourly Gridded Accumulations of Geostationary Lightning Mapper (GLM) Flash Counts on the NCEP G211 Grid (2018–2026)" name="" />
     <catalogRef xlink:href="catalog_d654000.xml" xlink:title="d654000 WACCM-X 1 Degree Output 2000-Present" name="" />
