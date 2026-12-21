@@ -50,7 +50,7 @@ webapp:
         - /thredds/ncss
         - /thredds/dodsC
       limitPerIp: 2       # max concurrent heavy requests per client IP
-      limitGlobal: 20     # max concurrent heavy requests per hostname per Traefik instance (was 20; 2026-12-04 OOM had 40 NCSS/OPeNDAP requests in one pod). ERA5 (era5Paths below) is NOT counted here
+      limitGlobal: 30     # max concurrent heavy requests per hostname per Traefik instance (was 20; 2026-12-04 OOM had 40 NCSS/OPeNDAP requests in one pod). ERA5 (era5Paths below) is NOT counted here
       priority: 65        # Traefik router priority (see ingressroute-heavy.yaml): must be above the main ingress (rule length 50-54) and below the per-dataset block routers (69+)
     # Traefik only: dedicated, tighter caps for NCSS + OPeNDAP on ERA5 (see ingressroute-era5.yaml). ERA5 pressure-level files are chunked
     # as one whole-globe block (37 levels x 721 x 1440 floats = 146 MB), so even a small lat/lon box decompresses several such blocks:
