@@ -16,7 +16,7 @@ Cronjob:
 
 It will generate a CSV file with the following columns:
 
-date,total_requests,failed_requests,bytes_sent,bytes_success,subset_requests,opendap_requests,fileserver_requests,other_requests,catalog_requests,wms_requests,wcs_requests,iso_requests,ncml_requests,uddc_requests,cdmremote_requests,dap4_requests,httpserver_requests
+date,total_requests,failed_requests,bytes_sent,bytes_success,subset_requests,opendap_requests,fileserver_requests,other_requests,catalog_requests,wms_requests,wcs_requests,iso_requests,ncml_requests,uddc_requests,cdmremote_requests,dap4_requests,httpserver_requests,notebook_requests,cdmrfeature_requests,godiva_requests,static_requests
 
 other_requests is only the residual that matches no known service (should be ~0).
 Rows written by the older 9-column format are rebuilt from the logs that are still
@@ -42,12 +42,16 @@ COLUMNS = [
     "subset_requests", "opendap_requests", "fileserver_requests", "other_requests",
     "catalog_requests", "wms_requests", "wcs_requests", "iso_requests", "ncml_requests",
     "uddc_requests", "cdmremote_requests", "dap4_requests", "httpserver_requests",
+    "notebook_requests", "cdmrfeature_requests", "godiva_requests", "static_requests",
 ]
 HEADER = ",".join(COLUMNS) + "\n"
 # stats-dict key for each count column (everything after date/total/failed/bytes)
 COUNT_KEYS = [c.removesuffix("_requests") for c in COLUMNS[5:]]
 # service name -> stats key, checked in order against the URL path (first match wins)
 SERVICE_PATTERNS = [
+    ("/notebook/", "notebook"),
+    ("/cdmrfeature/", "cdmrfeature"), ("/cdmrFeature/", "cdmrfeature"),
+    ("/Godiva.html", "godiva"), ("/godiva3/", "godiva"),
     ("/ncss/", "subset"), ("ncss", "subset"),
     ("/dodsC/", "opendap"), ("dodsC", "opendap"),
     ("/dap4/", "dap4"),
@@ -69,6 +73,10 @@ date_from_filename = re.compile(
 )
 
 
+# static page resources (catalog page images, css, js, icons), matched by extension
+STATIC_EXTENSIONS = (".png", ".gif", ".jpg", ".jpeg", ".svg", ".ico", ".css", ".js")
+
+
 def new_stats():
     return dict(total=0, failed=0, bytes_sent=0, bytes_success=0, **{k: 0 for k in COUNT_KEYS})
 
@@ -79,6 +87,8 @@ def classify(path):
     for pattern, key in SERVICE_PATTERNS:
         if pattern in path:
             return key
+    if path.lower().endswith(STATIC_EXTENSIONS):
+        return "static"
     return "other"
 
 
