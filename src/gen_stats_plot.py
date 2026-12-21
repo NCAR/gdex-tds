@@ -41,7 +41,8 @@ def load_tds_usage_data(s3_path: str) -> pd.DataFrame:
     date,total_requests,failed_requests,bytes_sent,bytes_success,
     subset_requests,opendap_requests,fileserver_requests,other_requests,
     catalog_requests,wms_requests,wcs_requests,iso_requests,ncml_requests,
-    uddc_requests,cdmremote_requests,dap4_requests,httpserver_requests
+    uddc_requests,cdmremote_requests,dap4_requests,httpserver_requests,
+    notebook_requests,cdmrfeature_requests,godiva_requests,static_requests
 
     Parameters
     ----------
@@ -108,6 +109,10 @@ SERVICE_BARS = [
     ("cdmremote_requests", "CdmRemote", "#A0522D"),
     ("dap4_requests", "DAP4", "#D4A5A5"),
     ("httpserver_requests", "HTTPServer", "#6C757D"),
+    ("notebook_requests", "Notebook", "#4C956C"),
+    ("cdmrfeature_requests", "CdmrFeature", "#F4A261"),
+    ("godiva_requests", "Godiva viewer", "#B5838D"),
+    ("static_requests", "Static resources", "#ADB5BD"),
     ("other_requests", "Other / unclassified", "#FE7F2D"),
 ]
 TRACES_PER_DATASET = 4 + len(SERVICE_BARS)  # 2 request lines + 2 byte lines + request-type bars
