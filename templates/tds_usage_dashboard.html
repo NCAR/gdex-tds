@@ -147,7 +147,7 @@
 
   iframe.chart-frame {
     width: 100%;
-    height: 1300px;
+    height: 2600px; /* fallback; resized to fit by the script at the end of body */
     border: none;
     display: block;
   }
@@ -165,7 +165,7 @@
 
   @media (max-width: 640px) {
     header { flex-wrap: wrap; }
-    iframe.chart-frame { height: 1500px; }
+    iframe.chart-frame { height: 2800px; }
   }
 </style>
 </head>
@@ -215,5 +215,22 @@
   Source data from the TDS Tomcat access logs, backed up nightly to Boreas S3 storage.
 </footer>
 
+<script>
+  // Size the stats iframe to its content: tds_usage_stats.html posts its
+  // height on load and resize. Only accept messages from the stats host.
+  (function () {
+    const STATS_ORIGIN = "https://data.gdex.ucar.edu";
+    const frame = document.querySelector("iframe.chart-frame");
+    window.addEventListener("message", function (event) {
+      if (event.origin !== STATS_ORIGIN || event.source !== frame.contentWindow) return;
+      const data = event.data;
+      if (!data || data.type !== "tds-stats-height") return;
+      const height = Number(data.height);
+      if (Number.isFinite(height) && height > 0) {
+        frame.style.height = Math.ceil(height) + 20 + "px";
+      }
+    });
+  })();
+</script>
 </body>
 </html>

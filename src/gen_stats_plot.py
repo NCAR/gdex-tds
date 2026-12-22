@@ -20,6 +20,7 @@ import os
 import sys
 import fsspec
 import subprocess
+import numpy as np
 import pandas as pd
 from plotly.subplots import make_subplots
 import plotly.graph_objects as go
@@ -195,8 +196,11 @@ def add_dataset_traces(fig, df: pd.DataFrame, visible: bool):
         row=2, col=1
     )
 
-    # service usage breakdown
-    for i, (col, name, color) in enumerate(SERVICE_BARS):
+    # service usage breakdown: add bars in reverse so the first service
+    # (OPeNDAP) is stacked on top, and use legendrank to keep the legend in
+    # SERVICE_BARS order. Ranks start above the default (1000) so the Request
+    # Types group stays below the Requests and Bytes groups in the legend.
+    for i, (col, name, color) in reversed(list(enumerate(SERVICE_BARS))):
         if col not in df.columns:
             df = df.assign(**{col: 0})
         fig.add_trace(
@@ -207,10 +211,142 @@ def add_dataset_traces(fig, df: pd.DataFrame, visible: bool):
                 marker_color=color,
                 legendgroup="request_types",
                 legendgrouptitle_text="Request Types" if i == 0 else None,
+                legendrank=1001 + i,
                 visible=visible,
             ),
             row=3, col=1
         )
+
+
+PIE_DAYS = 3  # pies for the most recent N days (yesterday, day before, two days before)
+PIE_TITLES = ["Yesterday", "Day Before", "Two Days Before"]
+
+
+def create_pie_figure(datasets: dict[str, pd.DataFrame]):
+    """
+    Create a figure of side-by-side pie charts showing the share of requests
+    by service for each of the last PIE_DAYS days, newest first. Each dataset
+    contributes PIE_DAYS pie traces; only the first dataset is visible.
+
+    Parameters
+    ----------
+    datasets : dict of str -> pd.DataFrame
+        Ordered mapping of label to usage data, sorted by date ascending,
+        with "date" already parsed as datetime.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+    """
+    # all datasets share the same dates, so titles come from the first one
+    first_df = next(iter(datasets.values()))
+    recent_dates = list(first_df["date"].tail(PIE_DAYS))[::-1]
+    titles = []
+    for i, date in enumerate(recent_dates):
+        prefix = PIE_TITLES[i] if i < len(PIE_TITLES) else f"{i} Days Before"
+        titles.append(f"{prefix} ({date:%Y-%m-%d})")
+
+    fig = make_subplots(
+        rows=1, cols=PIE_DAYS,
+        specs=[[{"type": "domain"}] * PIE_DAYS],
+        subplot_titles=titles,
+    )
+
+    labels = [name for _, name, _ in SERVICE_BARS]
+    colors = [color for _, _, color in SERVICE_BARS]
+    for d_idx, df in enumerate(datasets.values()):
+        rows = df.tail(PIE_DAYS).iloc[::-1]
+        for col_idx in range(PIE_DAYS):
+            if col_idx < len(rows):
+                row = rows.iloc[col_idx]
+                values = [int(row[c]) if c in row.index and pd.notna(row[c]) else 0 for c, _, _ in SERVICE_BARS]
+            else:
+                values = [0] * len(SERVICE_BARS)
+            fig.add_trace(
+                go.Pie(
+                    labels=labels,
+                    values=values,
+                    marker=dict(colors=colors),
+                    sort=False,
+                    hole=0.35,
+                    textinfo="percent",
+                    textposition="inside",
+                    hovertemplate="%{label}<br>%{value:,} requests<br>%{percent}<extra></extra>",
+                    visible=(d_idx == 0),
+                    showlegend=(col_idx == 0),
+                ),
+                row=1, col=col_idx + 1,
+            )
+
+    fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", height=500)
+    return fig
+
+
+# Viridis: the standard perceptually uniform, colorblind-safe heatmap scale
+# (dark purple = few requests, yellow = many)
+HEATMAP_COLORSCALE = "Viridis"
+
+
+def create_heatmap_figure(datasets: dict[str, pd.DataFrame]):
+    """
+    Create a heatmap of daily requests per service (rows, in SERVICE_BARS
+    order with OPeNDAP on top) over the full history (columns). Color is
+    log10(requests) so small services stay visible next to large ones;
+    days with zero requests are left blank. Each dataset contributes one
+    heatmap trace; only the first dataset is visible.
+
+    Parameters
+    ----------
+    datasets : dict of str -> pd.DataFrame
+        Ordered mapping of label to usage data, sorted by date ascending,
+        with "date" already parsed as datetime.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+    """
+    names = [name for _, name, _ in SERVICE_BARS]
+    all_logs = []
+    traces = []
+    for d_idx, df in enumerate(datasets.values()):
+        counts = pd.DataFrame(
+            {name: (df[col] if col in df.columns else 0) for col, name, _ in SERVICE_BARS}
+        ).fillna(0).astype("int64")
+        counts.index = df["date"]
+        raw = counts.T  # rows = services, columns = dates
+        log = np.log10(raw.where(raw > 0))  # zero -> NaN (blank cell)
+        all_logs.append(log.max().max())
+        traces.append(
+            go.Heatmap(
+                x=raw.columns,
+                y=names,
+                z=log.values,
+                customdata=raw.values,
+                colorscale=HEATMAP_COLORSCALE,
+                xgap=1, ygap=1,
+                hovertemplate="%{y}<br>%{x|%Y-%m-%d}<br>%{customdata:,} requests<extra></extra>",
+                visible=(d_idx == 0),
+            )
+        )
+
+    # shared color range and log-labelled ticks: 1, 10, 100, 1k, ...
+    zmax = max(1.0, float(np.nanmax(all_logs))) if all_logs else 1.0
+    tickvals = list(range(0, int(np.floor(zmax)) + 1))
+    ticktext = [f"{10**v:,.0f}" if v < 3 else f"{10**(v - 3 * (v // 3)):.0f}{['', 'k', 'M', 'B'][v // 3]}"
+                for v in tickvals]
+    fig = go.Figure()
+    for t in traces:
+        t.update(zmin=0, zmax=zmax,
+                 colorbar=dict(title="Requests", tickvals=tickvals, ticktext=ticktext))
+        fig.add_trace(t)
+
+    fig.update_yaxes(autorange="reversed", title_text="Service")
+    fig.update_xaxes(title_text="Date", showgrid=False)
+    fig.update_layout(
+        plot_bgcolor="white", paper_bgcolor="white",
+        height=150 + 30 * len(names),
+    )
+    return fig
 
 
 def create_stats_figure(datasets: dict[str, pd.DataFrame]):
@@ -240,7 +376,12 @@ def create_stats_figure(datasets: dict[str, pd.DataFrame]):
     fig.update_yaxes(title_text="Number of Requests", row=3, col=1)
 
     # general layout settings
-    fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", barmode="stack")
+    # stacked bars default to a reversed legend; force the normal order so
+    # legendrank puts OPeNDAP first in Request Types, matching the pie charts
+    fig.update_layout(
+        plot_bgcolor="white", paper_bgcolor="white", barmode="stack",
+        legend=dict(traceorder="grouped"),
+    )
     fig.update_xaxes(showgrid=False)
     fig.update_yaxes(showgrid=True, gridcolor="lightgrey", griddash="dot")
     return fig
@@ -248,10 +389,11 @@ def create_stats_figure(datasets: dict[str, pd.DataFrame]):
 
 def build_combined_html(datasets: dict[str, pd.DataFrame], recent_days: int = 10) -> str:
     """
-    Build a single HTML page with two sections: the most recent `recent_days`
-    of usage, and the full history below it, each as the same 3-subplot figure.
-    A shared dropdown above both sections switches which dataset ("All
-    Datasets", or a specific dataset id) both sections display at once.
+    Build a single HTML page with three sections: pie charts of requests by
+    service for yesterday and the day before, the most recent `recent_days`
+    of usage, and the full history below it (the last two as the same
+    3-subplot figure). A shared dropdown above all sections switches which
+    dataset ("All Datasets", or a specific dataset id) they display at once.
 
     Parameters
     ----------
@@ -276,11 +418,15 @@ def build_combined_html(datasets: dict[str, pd.DataFrame], recent_days: int = 10
         history_datasets[label] = df
         recent_datasets[label] = df.tail(recent_days)
 
+    pie_fig = create_pie_figure(history_datasets)
     recent_fig = create_stats_figure(recent_datasets)
     history_fig = create_stats_figure(history_datasets)
 
-    recent_div = recent_fig.to_html(full_html=False, include_plotlyjs="cdn", div_id="recent-chart")
+    pie_div = pie_fig.to_html(full_html=False, include_plotlyjs="cdn", div_id="pie-chart")
+    recent_div = recent_fig.to_html(full_html=False, include_plotlyjs=False, div_id="recent-chart")
     history_div = history_fig.to_html(full_html=False, include_plotlyjs=False, div_id="history-chart")
+    heatmap_fig = create_heatmap_figure(history_datasets)
+    heatmap_div = heatmap_fig.to_html(full_html=False, include_plotlyjs=False, div_id="heatmap-chart")
 
     options_html = "\n".join(f'<option value="{i}">{label}</option>' for i, label in enumerate(labels))
 
@@ -302,27 +448,49 @@ def build_combined_html(datasets: dict[str, pd.DataFrame], recent_days: int = 10
     {options_html}
   </select>
 
+  <h2>Request Types by Service: Last {PIE_DAYS} Days</h2>
+  {pie_div}
+  <hr>
   <h2>Last {recent_days} Days</h2>
   {recent_div}
   <hr>
   <h2>Full History</h2>
   {history_div}
+  <h2>Full History: Requests by Service (heatmap, log color scale)</h2>
+  {heatmap_div}
 
   <script>
-    const TRACES_PER_DATASET = {TRACES_PER_DATASET};
     const DATASET_COUNT = {len(labels)};
-    const CHART_IDS = ["recent-chart", "history-chart"];
+    // chart div id -> number of traces each dataset contributes to it
+    const CHARTS = [
+      {{ id: "pie-chart", perDataset: {PIE_DAYS} }},
+      {{ id: "recent-chart", perDataset: {TRACES_PER_DATASET} }},
+      {{ id: "history-chart", perDataset: {TRACES_PER_DATASET} }},
+      {{ id: "heatmap-chart", perDataset: 1 }},
+    ];
 
     function onDatasetChange() {{
       const selected = parseInt(document.getElementById("dataset-select").value, 10);
-      const visible = [];
-      for (let i = 0; i < DATASET_COUNT; i++) {{
-        for (let j = 0; j < TRACES_PER_DATASET; j++) {{
-          visible.push(i === selected);
+      CHARTS.forEach(({{ id, perDataset }}) => {{
+        const visible = [];
+        for (let i = 0; i < DATASET_COUNT; i++) {{
+          for (let j = 0; j < perDataset; j++) {{
+            visible.push(i === selected);
+          }}
         }}
-      }}
-      CHART_IDS.forEach((id) => Plotly.restyle(id, {{ visible: visible }}));
+        Plotly.restyle(id, {{ visible: visible }});
+      }});
     }}
+
+    // When embedded in the dashboard iframe, report this page's height so the
+    // parent can size the iframe to fit (works cross-origin via postMessage).
+    function postHeight() {{
+      if (window.parent === window) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({{ type: "tds-stats-height", height: height }}, "*");
+    }}
+    window.addEventListener("load", () => {{ postHeight(); setTimeout(postHeight, 500); }});
+    window.addEventListener("resize", postHeight);
   </script>
 </body>
 </html>
