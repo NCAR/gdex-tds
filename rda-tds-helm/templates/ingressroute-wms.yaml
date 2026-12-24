@@ -37,6 +37,9 @@ spec:
         - name: {{ .Values.webapp.name }}-g-rewrite
         - name: {{ .Values.webapp.name }}-ratelimit
         - name: {{ .Values.webapp.name }}-inflightreq
+        {{- if gt (int (.Values.webapp.tds.wmsPaths.limitPerIp | default 0)) 0 }}
+        - name: {{ .Values.webapp.name }}-wms-inflight-ip
+        {{- end }}
         - name: {{ .Values.webapp.name }}-wms-bucket
         - name: {{ .Values.webapp.name }}-wms-inflight-global
       services:

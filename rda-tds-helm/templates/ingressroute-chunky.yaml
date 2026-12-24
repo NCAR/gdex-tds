@@ -1,0 +1,48 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.chunkyPaths.enabled }}
+# Router for NCSS + OPeNDAP on datasets with very large compressed chunks (chunkyPaths.datasets: GFS d084001, CESM-LE d651xxx).
+# 2026-12-24 heap dump: Deflate/HDF5 chunk decode buffers of 300 MB-1.2 GB per request, up to 9 concurrent OPeNDAP threads on
+# one GFS file. They get their own router, per-IP cap and shared cap (same design as ingressroute-era5.yaml, read that for the
+# details): this router is more specific than heavy (65), so these requests are NOT counted by heavyPaths. The total heavy work per
+# Traefik instance is heavyPaths.limitGlobal + era5Paths.limitGlobal + chunkyPaths.limitGlobal.
+# A dataset id must be listed in only one of era5Paths / chunkyPaths. Priority 67: above heavy (65) and era5 (66), below the
+# per-dataset block routers (68+). Exceeding a cap returns 429.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ .Values.webapp.name }}-chunky
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      priority: {{ .Values.webapp.tds.chunkyPaths.priority }}
+      {{- $hosts := list }}
+      {{- range $fqdn := list .Values.webapp.tls.fqdn .Values.webapp.tls.fqdn2 .Values.webapp.tls.fqdn3 }}
+      {{- $hosts = append $hosts (printf "Host(`%s`)" $fqdn) }}
+      {{- end }}
+      {{- $paths := list }}
+      {{- range $ds := .Values.webapp.tds.chunkyPaths.datasets }}
+      {{- range $svc := list "ncss/grid" "dodsC" }}
+      {{- range $pre := list "files" "files/g" }}
+      {{- $paths = append $paths (printf "PathPrefix(`/thredds/%s/%s/%s/`)" $svc $pre $ds) }}
+      {{- end }}
+      {{- end }}
+      {{- end }}
+      match: ({{ join " || " $hosts }}) && ({{ join " || " $paths }})
+      middlewares:
+        - name: {{ .Values.webapp.name }}-g-rewrite
+        - name: {{ .Values.webapp.name }}-ratelimit
+        - name: {{ .Values.webapp.name }}-inflightreq
+        - name: {{ .Values.webapp.name }}-chunky-inflight-ip
+        - name: {{ .Values.webapp.name }}-chunky-bucket
+        - name: {{ .Values.webapp.name }}-chunky-inflight-global
+      services:
+        - name: {{ .Values.webapp.name }}
+          port: {{ .Values.webapp.tds.port }}
+          serversTransport: {{ .Values.webapp.name }}-transport
+  tls:
+    secretName: {{ .Values.webapp.tls.secretName }}
+{{- end }}
