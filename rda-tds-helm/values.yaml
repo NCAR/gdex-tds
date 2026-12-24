@@ -63,6 +63,19 @@ webapp:
       limitPerIp: 1       # max concurrent ERA5 requests per client IP, per Traefik instance
       limitGlobal: 5     # max concurrent ERA5 requests per Traefik instance, all hostnames and IPs together (x number of Traefik replicas in total, ~0.5-1 GB each)
       priority: 66        # above heavyPaths (65), below the per-dataset block routers (68+) so a blocked dataset is still denied
+    # Traefik only: caps for NCSS + OPeNDAP on datasets with huge compressed chunks (see ingressroute-chunky.yaml). 2026-12-24 OOM:
+    # 300 MB-1.2 GB Deflate/HDF5 decode buffers per request on GFS d084001 (9 threads on one file) and CESM-LE d651xxx. Own counters,
+    # not counted in heavyPaths. Do not list a dataset here and in era5Paths.
+    chunkyPaths:
+      enabled: true
+      datasets:
+        - d084001
+        - d651027
+        - d651056
+        - d651092
+      limitPerIp: 1       # max concurrent requests per client IP, per Traefik instance
+      limitGlobal: 8      # max concurrent requests per Traefik instance, all hostnames and IPs together (x number of Traefik replicas; ~0.3-1 GB each)
+      priority: 67        # above heavyPaths (65) and era5Paths (66), below the per-dataset block routers (68+)
     # Traefik only: concurrency caps on long file downloads (separate router, see ingress-fileserver.yaml). Downloads use little
     # CPU/heap but hold a Tomcat thread (64 per pod) until the client has the whole file, so this protects the thread pool.
     fileServerPaths:
@@ -78,6 +91,7 @@ webapp:
       enabled: true
       paths:
         - /thredds/wms
+      limitPerIp: 1       # max concurrent WMS requests per client IP, per Traefik instance (0 = off). 2026-12-24 dump: one IP had 6 in flight
       limitGlobal: 4      # max concurrent WMS requests per Traefik instance (x number of instances in total; ~0.5 GB each while running)
       priority: 60        # Traefik router priority: above the main ingress (rule length 50-54), below the WMS block routers (65+)
     # Served at /robots.txt on every hostname (see templates/robots.yaml). Compliant crawlers stop hitting the expensive

@@ -1,0 +1,18 @@
+{{- if and (hasPrefix "traefik" .Values.webapp.ingress.controller) .Values.webapp.tds.wmsPaths.enabled (gt (int (.Values.webapp.tds.wmsPaths.limitPerIp | default 0)) 0) }}
+# Per-client-IP concurrency cap for WMS (see ingressroute-wms.yaml). Stacks on top of the general inflightreq and the shared
+# wms-inflight-global cap. Without it one client can take every shared WMS slot (2026-12-24 dump: 6 concurrent WMS requests
+# from one IP). Counted per Traefik instance. Exceeding it returns 429.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.webapp.name }}-wms-inflight-ip
+  namespace: {{ .Release.Namespace }}
+  labels:
+    group: {{ .Values.webapp.group }}
+spec:
+  inFlightReq:
+    amount: {{ .Values.webapp.tds.wmsPaths.limitPerIp }}
+    sourceCriterion:
+      ipStrategy:
+        depth: 0
+{{- end }}
